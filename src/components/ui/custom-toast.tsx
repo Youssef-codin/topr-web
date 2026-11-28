@@ -22,34 +22,11 @@ interface CustomToastProps {
   copyText?: string;
 }
 
-const config: Record<
-  ToastType,
-  { icon: React.ElementType; accent: string; progressColor: string; label: string }
-> = {
-  success: {
-    icon: CircleCheckIcon,
-    accent: 'bg-[#00ff87]',
-    progressColor: 'bg-[#00cc6a]',
-    label: 'SUCCESS',
-  },
-  error: {
-    icon: OctagonXIcon,
-    accent: 'bg-red-500',
-    progressColor: 'bg-red-700',
-    label: 'ERROR',
-  },
-  warning: {
-    icon: TriangleAlertIcon,
-    accent: 'bg-amber-400',
-    progressColor: 'bg-amber-600',
-    label: 'WARNING',
-  },
-  info: {
-    icon: InfoIcon,
-    accent: 'bg-blue-400',
-    progressColor: 'bg-blue-600',
-    label: 'INFO',
-  },
+const config: Record<ToastType, { icon: React.ElementType; tone: string }> = {
+  success: { icon: CircleCheckIcon, tone: 'text-[#4cd69f]' },
+  error: { icon: OctagonXIcon, tone: 'text-[#ff8a84]' },
+  warning: { icon: TriangleAlertIcon, tone: 'text-[#ffcc5c]' },
+  info: { icon: InfoIcon, tone: 'text-[#8db0ff]' },
 };
 
 export function CustomToast({
@@ -60,22 +37,12 @@ export function CustomToast({
   duration = 4000,
   copyText,
 }: CustomToastProps) {
-  const [progress, setProgress] = useState(100);
   const [copied, setCopied] = useState(false);
-  const { icon: Icon, accent, progressColor, label } = config[type];
+  const { icon: Icon, tone } = config[type];
 
   useEffect(() => {
-    const startTime = Date.now();
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, 100 - (elapsed / duration) * 100);
-      setProgress(remaining);
-      if (remaining === 0) {
-        clearInterval(interval);
-        toast.dismiss(id);
-      }
-    }, 16);
-    return () => clearInterval(interval);
+    const timeout = setTimeout(() => toast.dismiss(id), duration);
+    return () => clearTimeout(timeout);
   }, [duration, id]);
 
   function handleCopy() {
@@ -87,61 +54,34 @@ export function CustomToast({
   }
 
   return (
-    <div className="relative flex w-full overflow-hidden border-2 border-black bg-white shadow-[4px_4px_0px_#000000]">
-      {/* Accent stripe */}
-      <div className={cn('w-2 shrink-0', accent)} />
-
-      <div className="flex flex-1 flex-col">
-        {/* Header */}
-        <div className="flex items-center gap-2 border-b-2 border-black px-3 py-2">
-          <Icon className="size-4 shrink-0 text-black" strokeWidth={2.5} />
-          <span className="flex-1 font-mono text-xs font-black uppercase tracking-widest text-black">
-            {label}
-          </span>
+    <div className="flex w-full items-start gap-3 rounded-2xl bg-primary p-4 text-primary-foreground shadow-xl">
+      <Icon className={cn('mt-0.5 size-5 shrink-0', tone)} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{message}</p>
+        {description && <p className="mt-0.5 text-sm text-white/70">{description}</p>}
+        {copyText && (
           <button
             type="button"
-            onClick={() => toast.dismiss(id)}
-            className="flex size-5 items-center justify-center border-2 border-black bg-white hover:bg-black hover:text-white transition-colors"
+            onClick={handleCopy}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium hover:bg-white/20"
           >
-            <XIcon className="size-3" strokeWidth={3} />
+            {copied ? (
+              <ClipboardCheckIcon className="size-3.5" />
+            ) : (
+              <ClipboardIcon className="size-3.5" />
+            )}
+            {copied ? 'Copied' : 'Copy stack trace'}
           </button>
-        </div>
-
-        {/* Body */}
-        <div className="px-3 py-2.5 space-y-1">
-          <p className="text-sm font-bold leading-tight text-black">{message}</p>
-          {description && <p className="text-xs text-neutral-500 leading-snug">{description}</p>}
-        </div>
-
-        {/* Copy button (dev mode only) */}
-        {copyText && (
-          <div className="px-3 pb-3">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className={cn(
-                'flex w-full items-center justify-center gap-2 border-2 border-black px-3 py-2 font-mono text-xs font-black uppercase tracking-widest transition-colors',
-                copied ? 'bg-[#00ff87] text-black' : 'bg-black text-white hover:bg-neutral-800'
-              )}
-            >
-              {copied ? (
-                <ClipboardCheckIcon className="size-3.5 shrink-0" strokeWidth={2.5} />
-              ) : (
-                <ClipboardIcon className="size-3.5 shrink-0" strokeWidth={2.5} />
-              )}
-              {copied ? 'Copied!' : 'Copy Stack Trace'}
-            </button>
-          </div>
         )}
       </div>
-
-      {/* Progress bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-neutral-200">
-        <div
-          className={cn('h-full transition-all duration-[16ms] ease-linear', progressColor)}
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+      <button
+        type="button"
+        onClick={() => toast.dismiss(id)}
+        className="rounded-full p-1 text-white/60 hover:text-white"
+      >
+        <XIcon className="size-4" />
+        <span className="sr-only">Dismiss</span>
+      </button>
     </div>
   );
 }

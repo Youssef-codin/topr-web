@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import type { User } from '#/types';
 
-const STORAGE_KEY = 'nexuspay-user';
+const STORAGE_KEY = 'topr-user';
+// Pre-rebrand key, still read so returning users keep their session.
+const LEGACY_STORAGE_KEY = 'nexuspay-user';
 
 function readPersistedUser(): Pick<User, 'email' | 'full_name'> | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     return raw ? (JSON.parse(raw) as Pick<User, 'email' | 'full_name'>) : null;
   } catch {
     return null;
@@ -37,6 +39,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
   },
   logout: () => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     set({ accessToken: null, user: null, isAuthenticated: false });
   },
 }));

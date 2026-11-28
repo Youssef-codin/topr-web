@@ -4,9 +4,8 @@ import { loginSchema } from '#/lib/schemas';
 import { useLogin } from '#/hooks/use-auth';
 import { useOnlineStatus } from '#/hooks/use-online-status';
 import { Button } from '#/components/ui/button';
-import { Mail, Lock, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
 import axios from 'axios';
-import { NexusPayMark } from '#/components/NexusPayLogo';
 import { AuthFormField } from './AuthFormField';
 
 export function LoginForm() {
@@ -37,35 +36,9 @@ export function LoginForm() {
   });
 
   return (
-    <div className="p-6 sm:p-8 md:p-10 cursor-default select-none">
-      {/* Logo */}
-      <Link
-        to="/"
-        onMouseDown={(e) => {
-          e.preventDefault();
-          navigate({ to: '/' });
-        }}
-        className="group inline-flex items-center gap-2.5 mb-8 no-underline w-fit"
-        aria-label="Back to landing page"
-      >
-        <ArrowLeft className="w-4 h-4 text-black transition-transform group-hover:-translate-x-0.5" />
-        <NexusPayMark size={20} className="w-5 h-5" />
-        <span className="text-sm font-bold tracking-[0.25em] text-black">NEXUS</span>
-      </Link>
-
-      {/* Header */}
-      <h1 className="text-3xl md:text-4xl font-bold text-black leading-[1.1] mb-3">
-        WELCOME TO THE
-        <br />
-        VAULT
-      </h1>
-      <p className="text-sm text-gray-600 mb-8 leading-relaxed">
-        Authenticate your credentials to access your
-        <br className="hidden sm:block" />
-        digital assets and transaction history.
-      </p>
-
-      <div className="h-px bg-black mb-8" />
+    <div>
+      <h1 className="text-4xl font-bold tracking-[-0.04em]">Welcome back</h1>
+      <p className="mt-2 mb-8 text-muted-foreground">Sign in to your Topr wallet.</p>
 
       <form
         onSubmit={(e) => {
@@ -73,28 +46,28 @@ export function LoginForm() {
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="space-y-6"
+        className="space-y-4"
       >
         {/* Email Address */}
         <form.Field
           name="email"
           children={(field) => (
             <AuthFormField
-              label="Email Address"
+              label="Email"
               field={field}
               icon={Mail}
               type="email"
-              placeholder="agent@nexus.com"
+              placeholder="you@example.com"
             />
           )}
         />
 
-        {/* Passcode */}
+        {/* Password */}
         <form.Field
           name="password"
           children={(field) => (
             <AuthFormField
-              label="Passcode"
+              label="Password"
               field={field}
               icon={Lock}
               type="password"
@@ -104,9 +77,9 @@ export function LoginForm() {
         />
 
         {login.error && (
-          <div className="border-2 border-red-600 bg-red-50 px-3 py-2 mt-2">
-            <p className="text-sm text-red-700 font-semibold">{getAuthErrorMessage(login.error)}</p>
-          </div>
+          <p role="alert" className="text-sm text-destructive">
+            {getAuthErrorMessage(login.error)}
+          </p>
         )}
 
         {/* Submit */}
@@ -115,39 +88,29 @@ export function LoginForm() {
           children={([canSubmit, isSubmitting]) => (
             <Button
               type="submit"
-              variant="success"
+              variant="brand"
               size="lg"
               disabled={login.isPending || isSubmitting || !canSubmit || !isOnline}
-              className="w-full font-bold tracking-wider"
+              className="w-full"
             >
-              {login.isPending || isSubmitting ? (
-                'AUTHENTICATING...'
-              ) : (
-                <>
-                  ENTER
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </>
-              )}
+              {login.isPending || isSubmitting ? 'Signing in…' : 'Sign in'}
             </Button>
           )}
         />
       </form>
 
-      <div className="h-px bg-black mt-8 mb-5" />
-
-      <p className="text-center text-xs font-medium text-black">
-        No access protocol established?{' '}
-        <Button asChild variant="link">
-          <Link
-            to="/register"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              navigate({ to: '/register' });
-            }}
-          >
-            REGISTER ENTITY
-          </Link>
-        </Button>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        New to Topr?{' '}
+        <Link
+          to="/register"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            navigate({ to: '/register' });
+          }}
+          className="font-medium underline underline-offset-4"
+        >
+          Create an account
+        </Link>
       </p>
     </div>
   );

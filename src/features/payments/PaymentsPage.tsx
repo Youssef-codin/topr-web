@@ -7,6 +7,7 @@ import { WalletTab } from './WalletTab';
 import { TransfersTab } from './TransfersTab';
 import { ScheduledTab } from './ScheduledTab';
 import { ScheduleMoneyModal } from './ScheduleMoneyModal';
+import { cn } from '#/lib/utils';
 
 type TabId = 'wallet' | 'transfers' | 'scheduled';
 
@@ -35,38 +36,37 @@ export function PaymentsPage({ activeTab = 'wallet' }: PaymentsPageProps) {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Page header */}
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-5xl font-bold tracking-[-0.05em] sm:text-7xl">Payments</h1>
+
+        <nav
+          aria-label="Payment sections"
+          className="flex w-full gap-1 rounded-full bg-background p-1.5 sm:w-auto"
+        >
+          {TABS.map(({ id, label }) => {
+            const active = id === activeTab;
+            return (
+              <button
+                type="button"
+                key={id}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => handleTabClick(id)}
+                className={cn(
+                  'flex-1 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors',
+                  active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
       <div>
-        <p className="font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-neutral-400">
-          NexusPay
-        </p>
-        <h1 className="text-5xl font-bold tracking-tighter text-black">PAYMENTS</h1>
-      </div>
-
-      {/* Tab bar */}
-      <div className="flex border-b-4 border-black">
-        {TABS.map(({ id, label }) => {
-          const active = id === activeTab;
-          return (
-            <button
-              type="button"
-              key={id}
-              onClick={() => handleTabClick(id)}
-              className={`flex-1 justify-center px-3 py-2.5 text-sm font-bold uppercase tracking-widest transition-colors sm:flex-none sm:px-6 ${
-                active
-                  ? '-mb-[4px] border-b-4 border-[#00ff87] bg-black text-[#00ff87]'
-                  : 'text-neutral-400 hover:text-black'
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Tab content */}
-      <div className="flex flex-col">
         {activeTab === 'wallet' && <WalletTab onDeposit={() => setDepositOpen(true)} />}
         {activeTab === 'transfers' && <TransfersTab onNewTransfer={() => setSendOpen(true)} />}
         {activeTab === 'scheduled' && <ScheduledTab onNewSchedule={() => setScheduleOpen(true)} />}

@@ -1,118 +1,32 @@
-import { useState, useEffect, useRef, Fragment } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { Check, Search, X, AlertTriangle } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import { UserAvatar } from '#/components/UserAvatar';
+import { Button } from '#/components/ui/button';
+import { Input } from '#/components/ui/input';
 import { useUserSearch } from '#/hooks/use-user';
+import { cn } from '#/lib/utils';
 import type { UserSearchResult } from '#/types';
 
 export const CATS = [
-  { id: 'subscription', label: 'SUBSCRIPTION' },
-  { id: 'rent', label: 'RENT' },
-  { id: 'shopping', label: 'SHOPPING' },
-  { id: 'food', label: 'FOOD' },
-  { id: 'transport', label: 'TRANSPORT' },
-  { id: 'utilities', label: 'UTILITIES' },
-  { id: 'entertainment', label: 'ENTERTAINMENT' },
-  { id: 'other', label: 'OTHER' },
+  { id: 'subscription', label: 'Subscription' },
+  { id: 'rent', label: 'Rent' },
+  { id: 'shopping', label: 'Shopping' },
+  { id: 'food', label: 'Food' },
+  { id: 'transport', label: 'Transport' },
+  { id: 'utilities', label: 'Utilities' },
+  { id: 'entertainment', label: 'Entertainment' },
+  { id: 'other', label: 'Other' },
 ];
 
-const AVATAR_PALETTES = [
-  { bg: '#00ff87', fg: '#000' },
-  { bg: '#000', fg: '#00ff87' },
-  { bg: '#e4e1e9', fg: '#000' },
-  { bg: '#1a1a1a', fg: '#fff' },
-];
+export const fmtAmount = (n: number) =>
+  n.toLocaleString('en-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
-}
-
-export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
-  const { bg, fg } = AVATAR_PALETTES[name.charCodeAt(0) % AVATAR_PALETTES.length];
-  return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        flexShrink: 0,
-        background: bg,
-        color: fg,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontWeight: 700,
-        fontSize: size * 0.36,
-        letterSpacing: '0.02em',
-      }}
-    >
-      {getInitials(name)}
-    </div>
+const chipClass = (active: boolean) =>
+  cn(
+    'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+    active ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-border'
   );
-}
-
-export function StepIndicator({ step, labels }: { step: number; labels: string[] }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 28 }}>
-      {labels.map((label, i) => {
-        const num = i + 1;
-        const done = step > num;
-        const active = step === num;
-        return (
-          <Fragment key={label}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <div
-                style={{
-                  width: 32,
-                  height: 32,
-                  background: done || active ? '#00ff87' : '#2a2a2a',
-                  border: done || active ? '3px solid #00ff87' : '2px solid #444',
-                  color: done || active ? '#000' : '#666',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'monospace',
-                  fontWeight: 700,
-                  fontSize: 13,
-                  boxShadow: active ? '3px 3px 0 #00e478' : 'none',
-                  transition: 'all 0.2s',
-                }}
-              >
-                {done ? <Check size={14} strokeWidth={3} /> : `0${num}`}
-              </div>
-              <span
-                style={{
-                  fontFamily: 'monospace',
-                  fontSize: 10,
-                  letterSpacing: '0.16em',
-                  fontWeight: 700,
-                  color: done || active ? '#00ff87' : '#555',
-                  transition: 'color 0.2s',
-                }}
-              >
-                {label}
-              </span>
-            </div>
-            {i < labels.length - 1 && (
-              <div
-                style={{
-                  flex: 1,
-                  height: 2,
-                  margin: '0 8px',
-                  marginBottom: 22,
-                  background: step > num ? '#00ff87' : '#2a2a2a',
-                  transition: 'background 0.3s',
-                }}
-              />
-            )}
-          </Fragment>
-        );
-      })}
-    </div>
-  );
-}
 
 export function RecipientChip({
   recipient,
@@ -122,68 +36,17 @@ export function RecipientChip({
   onClear?: () => void;
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '10px 14px',
-        border: '2px solid #00ff87',
-        background: '#001a0a',
-        marginBottom: 20,
-      }}
-    >
-      <Avatar name={recipient.full_name} size={38} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: 15, color: '#fff', lineHeight: 1.1 }}>
-          {recipient.full_name}
-        </div>
-        <div
-          style={{
-            fontFamily: 'monospace',
-            fontSize: 11,
-            color: '#00ff87',
-            letterSpacing: '0.08em',
-            marginTop: 2,
-          }}
-        >
-          @{recipient.full_name.toLowerCase().replace(/\s+/g, '')}
-        </div>
+    <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3">
+      <UserAvatar name={recipient.full_name} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{recipient.full_name}</p>
+        <p className="text-sm text-muted-foreground">On Topr</p>
       </div>
-      {onClear ? (
-        <button
-          type="button"
-          onClick={onClear}
-          style={{
-            border: '2px solid #444',
-            background: 'transparent',
-            color: '#999',
-            width: 28,
-            height: 28,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            flexShrink: 0,
-            padding: 0,
-          }}
-        >
-          <X size={12} strokeWidth={3} />
-        </button>
-      ) : (
-        <div
-          style={{
-            fontFamily: 'monospace',
-            fontSize: 10,
-            letterSpacing: '0.18em',
-            fontWeight: 700,
-            color: '#00ff87',
-            border: '1px solid #00ff87',
-            padding: '2px 7px',
-          }}
-        >
-          VERIFIED
-        </div>
+      {onClear && (
+        <Button type="button" variant="ghost" size="icon-sm" onClick={onClear}>
+          <X />
+          <span className="sr-only">Change recipient</span>
+        </Button>
       )}
     </div>
   );
@@ -214,7 +77,7 @@ export function RecipientStep({
 
   if (selectedRecipient) {
     return (
-      <div className={animClass} style={{ display: 'flex', flexDirection: 'column' }}>
+      <div className={animClass}>
         <RecipientChip
           recipient={selectedRecipient}
           onClear={() => {
@@ -223,192 +86,52 @@ export function RecipientStep({
             onClear();
           }}
         />
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '10px 14px',
-            background: '#00ff87',
-            border: '2px solid #00ff87',
-          }}
-        >
-          <Check size={16} strokeWidth={3} />
-          <span style={{ fontWeight: 700, fontSize: 14, letterSpacing: '0.06em' }}>
-            {selectedRecipient.full_name} selected — click Next to continue.
-          </span>
-        </div>
       </div>
     );
   }
 
+  const searching = debouncedQuery.length >= 2;
+  const users = searching ? (Array.isArray(results) ? results : []) : recentRecipients;
+
   return (
-    <div className={animClass} style={{ display: 'flex', flexDirection: 'column' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          border: '2px solid #444',
-          borderBottom: 'none',
-          background: '#111',
-          padding: '12px 14px',
-        }}
-      >
-        <span style={{ color: '#666', flexShrink: 0 }}>
-          <Search size={18} strokeWidth={2.5} />
-        </span>
-        <input
+    <div className={animClass}>
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name or email…"
-          style={{
-            flex: 1,
-            border: 'none',
-            background: 'transparent',
-            color: '#fff',
-            fontSize: 16,
-            fontWeight: 500,
-            letterSpacing: '-0.01em',
-            outline: 'none',
-          }}
+          placeholder="Search by name or email"
+          aria-label="Search recipients"
+          className="rounded-full pl-11"
         />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#666',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-          >
-            <X size={14} strokeWidth={3} />
-          </button>
-        )}
       </div>
 
-      <div
-        style={{
-          border: '2px solid #444',
-          background: '#0d0d0d',
-          maxHeight: 300,
-          overflowY: 'auto',
-        }}
-      >
-        {debouncedQuery.length < 2 ? (
-          recentRecipients.length > 0 ? (
-            <>
-              <div
-                style={{
-                  padding: '8px 14px 6px',
-                  fontFamily: 'monospace',
-                  fontSize: 10,
-                  letterSpacing: '0.18em',
-                  fontWeight: 700,
-                  color: '#444',
-                  borderBottom: '1px solid #1a1a1a',
-                }}
-              >
-                RECENT
-              </div>
-              {recentRecipients.map((r, i) => (
-                <UserRow
-                  key={r.id}
-                  user={r}
-                  isLast={i === recentRecipients.length - 1}
-                  onSelect={onSelect}
-                />
-              ))}
-            </>
-          ) : (
-            <EmptyState label="TYPE TO SEARCH" />
-          )
-        ) : results.length === 0 ? (
-          <EmptyState label="NO USERS FOUND" />
+      <div className="mt-4 min-h-56">
+        {!searching && users.length > 0 && (
+          <p className="mb-1 text-sm font-medium text-muted-foreground">Recent</p>
+        )}
+        {users.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {searching ? 'No one found by that name.' : 'Type at least two letters to search.'}
+          </p>
         ) : (
-          (Array.isArray(results) ? results : []).map((r, i) => (
-            <UserRow key={r.id} user={r} isLast={i === results.length - 1} onSelect={onSelect} />
-          ))
+          <ul>
+            {users.map((user) => (
+              <li key={user.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(user)}
+                  className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-secondary"
+                >
+                  <UserAvatar name={user.full_name} />
+                  <span className="truncate font-medium">{user.full_name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>
-  );
-}
-
-function EmptyState({ label }: { label: string }) {
-  return (
-    <div
-      style={{
-        padding: '24px 16px',
-        textAlign: 'center',
-        color: '#555',
-        fontFamily: 'monospace',
-        fontSize: 12,
-        letterSpacing: '0.14em',
-      }}
-    >
-      {label}
-    </div>
-  );
-}
-
-function UserRow({
-  user,
-  isLast,
-  onSelect,
-}: {
-  user: UserSearchResult;
-  isLast: boolean;
-  onSelect: (r: UserSearchResult) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(user)}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14,
-        padding: '12px 14px',
-        width: '100%',
-        textAlign: 'left',
-        fontFamily: 'inherit',
-        border: 'none',
-        borderBottom: isLast ? 'none' : '1px solid #1a1a1a',
-        background: 'transparent',
-        cursor: 'pointer',
-        transition: 'background 0.1s',
-        borderLeft: '4px solid transparent',
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = '#1a1a1a')}
-      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-    >
-      <Avatar name={user.full_name} size={42} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: 15, color: '#fff' }}>{user.full_name}</div>
-        <div
-          style={{
-            fontFamily: 'monospace',
-            fontSize: 11,
-            color: '#666',
-            marginTop: 2,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          ID · {user.id.slice(0, 8)}…
-        </div>
-      </div>
-      <span
-        style={{ fontFamily: 'monospace', fontSize: 10, color: '#444', letterSpacing: '0.14em' }}
-      >
-        SELECT
-      </span>
-    </button>
   );
 }
 
@@ -436,9 +159,6 @@ export function AmountStep({
   const [touched, setTouched] = useState(false);
   const hasError = touched && (isEmpty || isBelowMin || isOverBalance);
 
-  const fmtEGP = (n: number) =>
-    n.toLocaleString('en-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
   const handleAmountChange = (val: string) => {
     const clean = val.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
     amountField.onChange(clean);
@@ -447,232 +167,91 @@ export function AmountStep({
   const handleBlur = () => {
     setTouched(true);
     amountField.onBlur();
-    if (isEmpty || isBelowMin || isOverBalance) {
-      if (amountBoxRef.current) {
-        gsap.to(amountBoxRef.current, {
-          keyframes: { x: [0, -8, 8, -4, 4, 0] },
-          duration: 0.35,
-          ease: 'power2.out',
-        });
-      }
+    if ((isEmpty || isBelowMin || isOverBalance) && amountBoxRef.current) {
+      gsap.to(amountBoxRef.current, {
+        keyframes: { x: [0, -8, 8, -4, 4, 0] },
+        duration: 0.35,
+        ease: 'power2.out',
+      });
     }
   };
 
-  const quickAmounts = [50, 100, 250, 500];
+  const pick = (value: number) => {
+    amountField.onChange(String(value));
+    setTouched(true);
+  };
 
   return (
-    <div className={animClass} style={{ display: 'flex', flexDirection: 'column' }}>
+    <div className={cn('flex flex-col gap-5', animClass)}>
       <RecipientChip recipient={recipient} onClear={onClearRecipient} />
 
-      <div style={{ marginBottom: 4 }}>
-        <div
-          style={{
-            fontFamily: 'monospace',
-            fontSize: 11,
-            letterSpacing: '0.2em',
-            fontWeight: 700,
-            color: '#888',
-            marginBottom: 8,
-          }}
-        >
-          AMOUNT
-        </div>
-        <div
-          ref={amountBoxRef}
-          style={{
-            border: hasError ? '4px solid #ba1a1a' : '2px solid #444',
-            background: '#111',
-            padding: '18px 20px',
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: 10,
-            boxShadow: hasError
-              ? '4px 4px 0 #ba1a1a'
-              : touched && !hasError && numericAmount > 0
-                ? '4px 4px 0 #00ff87'
-                : 'none',
-            transition: 'border-color 0.15s, box-shadow 0.15s',
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 700,
-              fontSize: 22,
-              color: hasError ? '#ba1a1a' : '#666',
-              transition: 'color 0.15s',
-            }}
-          >
-            EGP
-          </span>
+      <div className="text-center">
+        <div ref={amountBoxRef} className="flex items-baseline justify-center gap-2">
+          <span className="text-2xl font-bold">EGP</span>
           <input
             name={amountField.name}
             type="text"
             inputMode="decimal"
+            aria-label="Amount in Egyptian pounds"
+            aria-invalid={hasError}
             value={amountField.value}
             onChange={(e) => handleAmountChange(e.target.value)}
             onBlur={handleBlur}
-            placeholder="0.00"
-            style={{
-              flex: 1,
-              border: 'none',
-              background: 'transparent',
-              color: hasError ? '#ff4444' : '#fff',
-              fontSize: 56,
-              fontWeight: 700,
-              letterSpacing: '-0.04em',
-              lineHeight: 1,
-              padding: 0,
-              width: 0,
-              minWidth: 0,
-              outline: 'none',
-            }}
+            placeholder="0"
+            size={Math.max(1, amountField.value.length)}
+            className="max-w-[70%] bg-transparent text-6xl font-bold tracking-[-0.04em] tabular-nums outline-none placeholder:text-muted-foreground/40 aria-invalid:text-destructive"
           />
         </div>
-
-        {hasError && (
-          <div
-            className="animate-in fade-in-0 duration-150"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '10px 14px',
-              background: '#1a0000',
-              border: '2px solid #ba1a1a',
-              borderTop: 'none',
-            }}
-          >
-            <span style={{ color: '#ff4444', flexShrink: 0 }}>
-              <AlertTriangle size={15} strokeWidth={2.5} />
-            </span>
-            <span
-              style={{
-                fontFamily: 'monospace',
-                fontSize: 11,
-                letterSpacing: '0.12em',
-                fontWeight: 700,
-                color: '#ff4444',
-              }}
-            >
-              {isEmpty
-                ? 'ENTER AN AMOUNT'
-                : isBelowMin
-                  ? 'MINIMUM AMOUNT IS EGP 10.00'
-                  : `EXCEEDS BALANCE BY EGP ${fmtEGP(numericAmount - balanceEGP)}`}
-            </span>
-          </div>
-        )}
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: 10,
-            marginBottom: 14,
-          }}
+        <p
+          role={hasError ? 'alert' : undefined}
+          className={cn('mt-1 text-sm', hasError ? 'text-destructive' : 'text-muted-foreground')}
         >
-          <span
-            style={{
-              fontFamily: 'monospace',
-              fontSize: 11,
-              letterSpacing: '0.14em',
-              fontWeight: 700,
-              color: isOverBalance && touched ? '#ff4444' : '#666',
-            }}
-          >
-            BAL · EGP {fmtEGP(balanceEGP)}
-          </span>
-          <div style={{ display: 'flex', gap: 6 }}>
-            {quickAmounts.map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => {
-                  amountField.onChange(String(v));
-                  setTouched(true);
-                }}
-                style={{
-                  border: '2px solid #444',
-                  background: numericAmount === v ? '#00ff87' : '#1a1a1a',
-                  color: numericAmount === v ? '#000' : '#999',
-                  padding: '4px 10px',
-                  fontFamily: 'monospace',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  cursor: 'pointer',
-                  transition: 'all 0.1s',
-                }}
-              >
-                {v}
-              </button>
-            ))}
+          {!hasError
+            ? `Balance: EGP ${fmtAmount(balanceEGP)}`
+            : isEmpty
+              ? 'Enter an amount'
+              : isBelowMin
+                ? 'The minimum is EGP 10.00'
+                : `That is EGP ${fmtAmount(numericAmount - balanceEGP)} more than your balance`}
+        </p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {[50, 100, 250, 500].map((v) => (
             <button
+              key={v}
               type="button"
-              onClick={() => {
-                amountField.onChange(String(balanceEGP));
-                setTouched(true);
-              }}
-              style={{
-                border: '2px solid #444',
-                background: '#1a1a1a',
-                color: '#999',
-                padding: '4px 10px',
-                fontFamily: 'monospace',
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                cursor: 'pointer',
-              }}
+              onClick={() => pick(v)}
+              className={chipClass(numericAmount === v)}
             >
-              MAX
+              {v}
             </button>
-          </div>
+          ))}
+          <button type="button" onClick={() => pick(balanceEGP)} className={chipClass(false)}>
+            Max
+          </button>
         </div>
       </div>
 
-      <div style={{ marginBottom: 18 }}>
-        <div
-          style={{
-            fontFamily: 'monospace',
-            fontSize: 11,
-            letterSpacing: '0.2em',
-            fontWeight: 700,
-            color: '#888',
-            marginBottom: 10,
-          }}
-        >
-          CATEGORY
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 6 }}>
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium text-muted-foreground">
+          What's it for? (optional)
+        </legend>
+        <div className="flex flex-wrap gap-2">
           {CATS.map((c) => {
             const active = categoryField.value === c.id;
             return (
               <button
                 key={c.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => categoryField.onChange(active ? '' : c.id)}
-                style={{
-                  border: active ? '2px solid #00ff87' : '2px solid #2a2a2a',
-                  background: active ? '#00ff87' : '#111',
-                  color: active ? '#000' : '#888',
-                  padding: '8px 4px',
-                  fontFamily: 'monospace',
-                  fontSize: 10,
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  cursor: 'pointer',
-                  boxShadow: active ? '3px 3px 0 #00e478' : 'none',
-                  transition: 'all 0.12s',
-                }}
+                className={chipClass(active)}
               >
                 {c.label}
               </button>
             );
           })}
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }
