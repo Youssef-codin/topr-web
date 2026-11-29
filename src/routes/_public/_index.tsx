@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_public/_index')({
   component: LandingPage,
 });
 
-const GITHUB_URL = 'https://github.com/Youssef-codin/NexusPayApp';
+const GITHUB_URL = 'https://github.com/Youssef-codin/topr-web';
 const container = 'mx-auto w-full max-w-5xl px-5 sm:px-8';
 const sectionTitle = 'text-5xl font-bold tracking-[-0.045em] sm:text-7xl';
 

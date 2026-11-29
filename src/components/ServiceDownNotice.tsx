@@ -3,7 +3,7 @@ import { NoticeScreen } from '#/components/NoticeScreen';
 import { Button } from '#/components/ui/button';
 import '../styles.css';
 
-export const GITHUB_URL = 'https://github.com/Youssef-codin/NexusPayApp';
+export const GITHUB_URL = 'https://github.com/Youssef-codin/topr-web';
 
 export function ServiceDownNotice() {
   return (

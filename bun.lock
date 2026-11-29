@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "nexus",
+      "name": "topr",
       "dependencies": {
         "@fontsource-variable/geist": "latest",
         "@fontsource-variable/noto-sans": "latest",
