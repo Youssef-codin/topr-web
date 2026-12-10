@@ -1,12 +1,13 @@
 # Nexus — Payment Wallet
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Bun](https://img.shields.io/badge/Bun-runtime-fbf0df?style=flat-square&logo=bun&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Biome](https://img.shields.io/badge/Biome-linter-60A5FA?style=flat-square&logo=biome&logoColor=white)
-[![Backend](https://img.shields.io/badge/Backend-Youssef--codin%2FNexusPay-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Youssef-codin/NexusPay)
+[![Live](https://img.shields.io/badge/LIVE-nexuspay.youssef--alshenawy.workers.dev-00ff87?style=for-the-badge&logoColor=black)](https://nexuspay.youssef-alshenawy.workers.dev/)
+[![Backend](https://img.shields.io/badge/Backend-Youssef--codin%2Ftopr-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Youssef-codin/topr)
 
 ### [Visit the website here!](https://nexuspay.youssef-alshenawy.workers.dev/)
 
