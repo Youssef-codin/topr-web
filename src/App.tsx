@@ -8,6 +8,10 @@ import { routeTree } from './routeTree.gen';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { useAuthStore } from './store/auth-store';
 import { Toaster } from './components/ui/sonner';
+import { ServiceDownNotice } from './components/ServiceDownNotice';
+
+// Flip to false once the AWS backend is back up.
+const BACKEND_DOWN = true;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +38,11 @@ declare module '@tanstack/react-router' {
 }
 
 export function App() {
+  if (BACKEND_DOWN) return <ServiceDownNotice />;
+  return <LiveApp />;
+}
+
+function LiveApp() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => setupGlobalErrorHandlers(), []);
@@ -52,7 +61,7 @@ export function App() {
         });
       })
       .catch(() => {
-        // No valid session — router will redirect to login
+        // No valid session, router will redirect to login
       })
       .finally(() => setReady(true));
   }, []);

@@ -5,8 +5,7 @@ import { registerSchema } from '#/lib/schemas';
 import { useRegister } from '#/hooks/use-auth';
 import { useOnlineStatus } from '#/hooks/use-online-status';
 import { Button } from '#/components/ui/button';
-import { Mail, Lock, ArrowRight, ArrowLeft, User } from 'lucide-react';
-import { NexusPayMark } from '#/components/NexusPayLogo';
+import { Mail, Lock, User } from 'lucide-react';
 import { AuthFormField } from './AuthFormField';
 
 export function RegisterForm() {
@@ -44,35 +43,11 @@ export function RegisterForm() {
   });
 
   return (
-    <div className="p-6 sm:p-8 md:p-10 cursor-default select-none">
-      {/* Logo */}
-      <Link
-        to="/"
-        onMouseDown={(e) => {
-          e.preventDefault();
-          navigate({ to: '/' });
-        }}
-        className="group inline-flex items-center gap-2.5 mb-8 no-underline w-fit"
-        aria-label="Back to landing page"
-      >
-        <ArrowLeft className="w-4 h-4 text-black transition-transform group-hover:-translate-x-0.5" />
-        <NexusPayMark size={20} />
-        <span className="text-sm font-bold tracking-[0.25em] text-black">NEXUS</span>
-      </Link>
-
-      {/* Header */}
-      <h1 className="text-3xl md:text-4xl font-bold text-black leading-[1.1] mb-3">
-        CREATE NEW
-        <br />
-        ENTITY
-      </h1>
-      <p className="text-sm text-gray-600 mb-8 leading-relaxed">
-        Establish your access protocol and join
-        <br className="hidden sm:block" />
-        the secure network.
+    <div>
+      <h1 className="text-4xl font-bold tracking-[-0.04em]">Create your account</h1>
+      <p className="mt-2 mb-8 text-muted-foreground">
+        A name, an email and a password. That&apos;s it.
       </p>
-
-      <div className="h-px bg-black mb-8" />
 
       <form
         onSubmit={(e) => {
@@ -80,13 +55,13 @@ export function RegisterForm() {
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="space-y-6"
+        className="space-y-4"
       >
         {/* Full Name */}
         <form.Field
           name="full_name"
           children={(field) => (
-            <AuthFormField label="Full Name" field={field} icon={User} placeholder="Agent Smith" />
+            <AuthFormField label="Full name" field={field} icon={User} placeholder="Youssef Hany" />
           )}
         />
 
@@ -95,21 +70,21 @@ export function RegisterForm() {
           name="email"
           children={(field) => (
             <AuthFormField
-              label="Email Address"
+              label="Email"
               field={field}
               icon={Mail}
               type="email"
-              placeholder="agent@nexus.com"
+              placeholder="you@example.com"
             />
           )}
         />
 
-        {/* Passcode */}
+        {/* Password */}
         <form.Field
           name="password"
           children={(field) => (
             <AuthFormField
-              label="Passcode"
+              label="Password"
               field={field}
               icon={Lock}
               type="password"
@@ -118,12 +93,12 @@ export function RegisterForm() {
           )}
         />
 
-        {/* Confirm Passcode */}
+        {/* Confirm password */}
         <form.Field
           name="confirmPassword"
           children={(field) => (
             <AuthFormField
-              label="Confirm Passcode"
+              label="Confirm password"
               field={field}
               icon={Lock}
               type="password"
@@ -133,9 +108,9 @@ export function RegisterForm() {
         />
 
         {authErrorMessage && (
-          <div className="border-2 border-red-600 bg-red-50 px-3 py-2">
-            <p className="text-sm text-red-700 font-semibold">{authErrorMessage}</p>
-          </div>
+          <p role="alert" className="text-sm text-destructive">
+            {authErrorMessage}
+          </p>
         )}
 
         {/* Submit */}
@@ -144,37 +119,29 @@ export function RegisterForm() {
           children={([canSubmit, isSubmitting]) => (
             <Button
               type="submit"
+              variant="brand"
+              size="lg"
               disabled={register.isPending || isSubmitting || !canSubmit || !isOnline}
-              className="w-full h-12 cursor-pointer bg-[#00ff87] text-black hover:bg-[#00e67a] border-2 border-black rounded-none font-bold uppercase tracking-wider shadow-[4px_4px_0px_#000000] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all text-base disabled:cursor-not-allowed"
+              className="w-full"
             >
-              {register.isPending || isSubmitting ? (
-                'INITIALIZING...'
-              ) : (
-                <>
-                  REGISTER
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </>
-              )}
+              {register.isPending || isSubmitting ? 'Creating account…' : 'Create account'}
             </Button>
           )}
         />
       </form>
 
-      <div className="h-px bg-black mt-8 mb-5" />
-
-      <p className="text-center text-xs font-medium text-black">
-        Already have access protocol established?{' '}
-        <Button asChild variant="link">
-          <Link
-            to="/login"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              navigate({ to: '/login' });
-            }}
-          >
-            AUTHENTICATE
-          </Link>
-        </Button>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link
+          to="/login"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            navigate({ to: '/login' });
+          }}
+          className="font-medium underline underline-offset-4"
+        >
+          Sign in
+        </Link>
       </p>
     </div>
   );

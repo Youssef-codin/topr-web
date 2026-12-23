@@ -2,44 +2,28 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 
-import { cn } from '@/lib/utils';
+import { cn } from '#/lib/utils';
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-none border border-oklch(0.922 0.005 34.3) border-transparent bg-clip-padding text-xs font-semibold tracking-widest whitespace-nowrap uppercase transition-all outline-none select-none cursor-pointer focus-visible:border-oklch(0.714 0.014 41.2) focus-visible:ring-2 focus-visible:ring-oklch(0.714 0.014 41.2)/30 active:not-aria-[haspopup]:translate-y-px disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-oklch(0.577 0.245 27.325) aria-invalid:ring-2 aria-invalid:ring-oklch(0.577 0.245 27.325)/20 dark:aria-invalid:border-oklch(0.577 0.245 27.325)/50 dark:aria-invalid:ring-oklch(0.577 0.245 27.325)/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 dark:border-oklch(1 0 0 / 10%) dark:focus-visible:border-oklch(0.547 0.021 43.1) dark:focus-visible:ring-oklch(0.547 0.021 43.1)/30 dark:aria-invalid:border-oklch(0.704 0.191 22.216) dark:aria-invalid:ring-oklch(0.704 0.191 22.216)/20 dark:dark:aria-invalid:border-oklch(0.704 0.191 22.216)/50 dark:dark:aria-invalid:ring-oklch(0.704 0.191 22.216)/40",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default:
-          'bg-oklch(0.214 0.009 43.1) text-oklch(0.986 0.002 67.8) hover:bg-oklch(0.214 0.009 43.1)/80 dark:bg-oklch(0.922 0.005 34.3) dark:text-oklch(0.214 0.009 43.1) dark:hover:bg-oklch(0.922 0.005 34.3)/80',
-        outline:
-          'border-oklch(0.922 0.005 34.3) bg-transparent hover:bg-oklch(0.96 0.002 17.2) hover:text-oklch(0.147 0.004 49.3) aria-expanded:bg-oklch(0.96 0.002 17.2) aria-expanded:text-oklch(0.147 0.004 49.3) dark:hover:bg-oklch(0.922 0.005 34.3)/30 dark:border-oklch(1 0 0 / 10%) dark:hover:bg-oklch(0.268 0.011 36.5) dark:hover:text-oklch(0.986 0.002 67.8) dark:aria-expanded:bg-oklch(0.268 0.011 36.5) dark:aria-expanded:text-oklch(0.986 0.002 67.8) dark:dark:hover:bg-oklch(1 0 0 / 15%)/30',
-        secondary:
-          'bg-oklch(0.96 0.002 17.2) text-oklch(0.214 0.009 43.1) hover:bg-oklch(0.96 0.002 17.2)/80 aria-expanded:bg-oklch(0.96 0.002 17.2) aria-expanded:text-oklch(0.214 0.009 43.1) dark:bg-oklch(0.268 0.011 36.5) dark:text-oklch(0.986 0.002 67.8) dark:hover:bg-oklch(0.268 0.011 36.5)/80 dark:aria-expanded:bg-oklch(0.268 0.011 36.5) dark:aria-expanded:text-oklch(0.986 0.002 67.8)',
-        ghost:
-          'hover:bg-oklch(0.96 0.002 17.2) hover:text-oklch(0.147 0.004 49.3) aria-expanded:bg-oklch(0.96 0.002 17.2) aria-expanded:text-oklch(0.147 0.004 49.3) dark:hover:bg-oklch(0.96 0.002 17.2)/50 dark:hover:bg-oklch(0.268 0.011 36.5) dark:hover:text-oklch(0.986 0.002 67.8) dark:aria-expanded:bg-oklch(0.268 0.011 36.5) dark:aria-expanded:text-oklch(0.986 0.002 67.8) dark:dark:hover:bg-oklch(0.268 0.011 36.5)/50',
-        destructive:
-          'bg-oklch(0.577 0.245 27.325)/10 text-oklch(0.577 0.245 27.325) hover:bg-oklch(0.577 0.245 27.325)/20 focus-visible:border-oklch(0.577 0.245 27.325)/40 focus-visible:ring-oklch(0.577 0.245 27.325)/20 dark:bg-oklch(0.577 0.245 27.325)/20 dark:hover:bg-oklch(0.577 0.245 27.325)/30 dark:focus-visible:ring-oklch(0.577 0.245 27.325)/40 dark:bg-oklch(0.704 0.191 22.216)/10 dark:text-oklch(0.704 0.191 22.216) dark:hover:bg-oklch(0.704 0.191 22.216)/20 dark:focus-visible:border-oklch(0.704 0.191 22.216)/40 dark:focus-visible:ring-oklch(0.704 0.191 22.216)/20 dark:dark:bg-oklch(0.704 0.191 22.216)/20 dark:dark:hover:bg-oklch(0.704 0.191 22.216)/30 dark:dark:focus-visible:ring-oklch(0.704 0.191 22.216)/40',
-        link: 'text-oklch(0.214 0.009 43.1) underline underline-offset-4 hover:underline hover:text-[#00ff87] dark:text-oklch(0.922 0.005 34.3) dark:hover:text-[#00ff87]',
-        success:
-          'bg-[#00ff87] text-black border-2 border-black shadow-[4px_4px_0px_#000000] hover:bg-[#00e67a] hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]',
-        dark: 'bg-black text-white border-2 border-black shadow-[4px_4px_0px_#000000] hover:bg-neutral-900 hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]',
-        white:
-          'bg-white text-black border-2 border-black shadow-[4px_4px_0px_#000000] hover:bg-neutral-50 hover:shadow-[2px_2px_0px_#000000] hover:translate-x-[2px] hover:translate-y-[2px] active:shadow-none active:translate-x-[4px] active:translate-y-[4px]',
+        default: 'bg-primary text-primary-foreground hover:bg-primary/85',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-border',
+        outline: 'border border-border bg-background hover:bg-secondary',
+        ghost: 'hover:bg-secondary',
+        destructive: 'bg-destructive text-white hover:bg-destructive/90',
+        link: 'text-foreground underline-offset-4 hover:underline',
+        brand: 'bg-brand text-foreground hover:brightness-95',
       },
       size: {
-        default:
-          'h-10 gap-1.5 px-6 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4',
-        xs: "h-7 gap-1 px-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-9 gap-1 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
-        lg: 'h-11 gap-1.5 px-8 has-data-[icon=inline-end]:pr-5 has-data-[icon=inline-start]:pl-5',
+        default: 'h-10 px-5',
+        xs: 'h-7 px-3 text-xs',
+        sm: 'h-9 px-4',
+        lg: 'h-12 px-7 text-base',
         icon: 'size-10',
-        'icon-xs': "size-7 [&_svg:not([class*='size-'])]:size-3",
         'icon-sm': 'size-9',
-        'icon-lg': 'size-11',
-        'icon-nav':
-          'size-10 border-2 border-white/80 text-white hover:bg-white hover:text-black dark:border-white/20 dark:hover:bg-white dark:hover:text-black',
-        'icon-nav-filled':
-          'size-10 border-2 border-white/80 bg-neutral-700 text-white hover:bg-white hover:text-black',
       },
     },
     defaultVariants: {

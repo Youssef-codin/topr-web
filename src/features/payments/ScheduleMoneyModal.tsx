@@ -1,22 +1,24 @@
 import { useState, useMemo } from 'react';
-import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useForm } from '@tanstack/react-form';
-import { X, ArrowLeft, Clock, AlertTriangle } from 'lucide-react';
+import { Clock } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { DetailList } from '#/components/DetailList';
+import { FlowDialog } from '#/components/FlowDialog';
+import { Button } from '#/components/ui/button';
+import { Input } from '#/components/ui/input';
 import { useSendMoney, useTransfers } from '#/hooks/use-transfers';
 import { walletApi } from '#/api/client';
 import { useOnlineStatus } from '#/hooks/use-online-status';
-import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '#/lib/query-keys';
+import { getRecentRecipients } from '#/lib/recent-recipients';
 import type { UserSearchResult } from '#/types';
 import {
-  StepIndicator,
   RecipientStep,
   AmountStep,
   RecipientChip,
   CATS,
+  fmtAmount,
 } from '#/features/dashboard/send-money-shared';
-
-const STEP_LABELS = ['RECIPIENT', 'AMOUNT', 'SCHEDULE', 'CONFIRM'];
 
 function buildTimeOptions(): { label: string; value: string }[] {
   const opts: { label: string; value: string }[] = [];
@@ -47,79 +49,32 @@ function ScheduleStep({
   timeField: { value: string; onChange: (v: string) => void };
   animClass: string;
 }) {
-  const labelStyle = {
-    fontFamily: 'monospace',
-    fontSize: 11,
-    letterSpacing: '0.2em',
-    fontWeight: 700,
-    color: '#888',
-    marginBottom: 10,
-  } as const;
-
-  const inputStyle = {
-    width: '100%',
-    border: '2px solid #444',
-    background: '#111',
-    color: '#fff',
-    padding: '14px 16px',
-    fontSize: 16,
-    fontWeight: 600,
-    outline: 'none',
-    fontFamily: 'inherit',
-    letterSpacing: '-0.01em',
-    colorScheme: 'dark',
-  } as const;
-
   return (
-    <div className={animClass} style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+    <div className={`flex flex-col gap-5 ${animClass}`}>
       <RecipientChip recipient={recipient} />
-
-      {/* When to send */}
-      <div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 14,
-            fontFamily: 'monospace',
-            fontSize: 11,
-            letterSpacing: '0.2em',
-            fontWeight: 700,
-            color: '#00ff87',
-          }}
+      <label className="flex flex-col gap-2 text-sm font-medium">
+        Date
+        <Input
+          type="date"
+          value={dateField.value}
+          onChange={(e) => dateField.onChange(e.target.value)}
+          min={new Date().toLocaleDateString('en-CA')}
+        />
+      </label>
+      <label className="flex flex-col gap-2 text-sm font-medium">
+        Time
+        <select
+          value={timeField.value}
+          onChange={(e) => timeField.onChange(e.target.value)}
+          className="h-12 w-full cursor-pointer rounded-xl bg-secondary px-4 text-base font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
         >
-          <Clock size={14} strokeWidth={2.5} />
-          WHEN TO SEND
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <div>
-            <div style={labelStyle}>DATE</div>
-            <input
-              type="date"
-              value={dateField.value}
-              onChange={(e) => dateField.onChange(e.target.value)}
-              min={new Date().toLocaleDateString('en-CA')}
-              style={inputStyle}
-            />
-          </div>
-          <div>
-            <div style={labelStyle}>TIME</div>
-            <select
-              value={timeField.value}
-              onChange={(e) => timeField.onChange(e.target.value)}
-              style={{ ...inputStyle, cursor: 'pointer' }}
-            >
-              {TIME_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
+          {TIME_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }
@@ -140,8 +95,6 @@ function ScheduleConfirmStep({
   animClass: string;
 }) {
   const numericAmount = parseFloat(amount) || 0;
-  const fmtEGP = (n: number) =>
-    n.toLocaleString('en-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const catLabel = CATS.find((c) => c.id === category)?.label;
 
   const firstSend =
@@ -151,166 +104,28 @@ function ScheduleConfirmStep({
           month: 'short',
           day: 'numeric',
           year: 'numeric',
-          hour: '2-digit',
+          hour: 'numeric',
           minute: '2-digit',
-          hour12: true,
-        })
-          .format(new Date(`${date}T${time}:00`))
-          .toUpperCase()
-      : '—';
-
-  const rows = [
-    {
-      key: 'SENDING TO',
-      val: (
-        <span style={{ fontWeight: 700, color: '#fff' }}>
-          {recipient.full_name}{' '}
-          <span style={{ color: '#00ff87', fontSize: 13 }}>
-            @{recipient.full_name.toLowerCase().replace(/\s+/g, '')}
-          </span>
-        </span>
-      ),
-    },
-    {
-      key: 'AMOUNT',
-      val: <span style={{ fontWeight: 700, color: '#00ff87' }}>EGP {fmtEGP(numericAmount)}</span>,
-    },
-    ...(catLabel
-      ? [
-          {
-            key: 'CATEGORY',
-            val: (
-              <span
-                style={{
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  letterSpacing: '0.14em',
-                  background: '#00ff87',
-                  color: '#000',
-                  padding: '2px 8px',
-                  fontWeight: 700,
-                }}
-              >
-                {catLabel}
-              </span>
-            ),
-          },
-        ]
-      : []),
-    { key: 'FIRST SEND', val: <span style={{ color: '#fff', fontWeight: 700 }}>{firstSend}</span> },
-    { key: 'FEE', val: <span style={{ color: '#00ff87', fontWeight: 700 }}>EGP 0.00 — FREE</span> },
-  ];
+        }).format(new Date(`${date}T${time}:00`))
+      : 'Not set';
 
   return (
     <div className={animClass}>
-      <div
-        style={{
-          border: '4px solid #00ff87',
-          background: '#001a0a',
-          padding: '24px 22px',
-          marginBottom: 20,
-          boxShadow: '6px 6px 0 #00e478',
-          textAlign: 'center',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            fontFamily: 'monospace',
-            fontSize: 11,
-            letterSpacing: '0.2em',
-            fontWeight: 700,
-            color: '#00ff87',
-            marginBottom: 10,
-          }}
-        >
-          <Clock size={14} strokeWidth={2.5} />
-          SCHEDULED TRANSFER
-        </div>
-        <div
-          style={{
-            fontWeight: 700,
-            fontSize: 72,
-            letterSpacing: '-0.05em',
-            lineHeight: 1,
-            color: '#00ff87',
-          }}
-        >
-          {fmtEGP(numericAmount)}
-        </div>
-        <div
-          style={{
-            fontWeight: 700,
-            fontSize: 18,
-            color: '#00c963',
-            marginTop: 4,
-            letterSpacing: '0.04em',
-          }}
-        >
-          EGP · EGYPTIAN POUND
-        </div>
-      </div>
-
-      <div style={{ border: '2px solid #2a2a2a', background: '#0d0d0d' }}>
-        {rows.map((r, i) => (
-          <div
-            key={r.key}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '12px 16px',
-              borderBottom: i < rows.length - 1 ? '1px solid #1a1a1a' : 'none',
-              gap: 16,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: 'monospace',
-                fontSize: 10,
-                letterSpacing: '0.18em',
-                fontWeight: 700,
-                color: '#555',
-                flexShrink: 0,
-              }}
-            >
-              {r.key}
-            </span>
-            <span style={{ fontSize: 14, fontWeight: 500, textAlign: 'right' }}>{r.val}</span>
-          </div>
-        ))}
-      </div>
-
-      <div
-        style={{
-          marginTop: 14,
-          padding: '10px 14px',
-          background: '#0d0d0d',
-          border: '1px solid #1a1a1a',
-          display: 'flex',
-          gap: 8,
-          alignItems: 'flex-start',
-        }}
-      >
-        <span style={{ color: '#555', flexShrink: 0, marginTop: 1 }}>
-          <AlertTriangle size={12} strokeWidth={2.5} />
-        </span>
-        <span
-          style={{
-            fontFamily: 'monospace',
-            fontSize: 10,
-            letterSpacing: '0.1em',
-            color: '#555',
-            lineHeight: 1.6,
-          }}
-        >
-          SCHEDULED TRANSFERS CAN BE CANCELLED FROM THE PAYMENTS DASHBOARD BEFORE THEY ARE
-          PROCESSED.
-        </span>
-      </div>
+      <p className="text-center text-sm text-muted-foreground">You are scheduling</p>
+      <p className="mt-1 mb-6 text-center text-5xl font-bold tracking-[-0.04em] tabular-nums">
+        EGP {fmtAmount(numericAmount)}
+      </p>
+      <DetailList
+        rows={[
+          { label: 'To', value: recipient.full_name },
+          ...(catLabel ? [{ label: 'Category', value: catLabel }] : []),
+          { label: 'Sends on', value: firstSend },
+          { label: 'Fee', value: 'Free' },
+        ]}
+      />
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        You can cancel from Payments, under Scheduled, any time before it's processed.
+      </p>
     </div>
   );
 }
@@ -337,22 +152,7 @@ export function ScheduleMoneyModal({
   const queryClient = useQueryClient();
   const { data: transfers = [] } = useTransfers();
 
-  const recentRecipients = useMemo<UserSearchResult[]>(() => {
-    const seen = new Set<string>();
-    const results: UserSearchResult[] = [];
-    for (const t of [...transfers].reverse()) {
-      if (t.direction === 'debit' && !seen.has(t.to_wallet_id)) {
-        seen.add(t.to_wallet_id);
-        results.push({
-          id: t.to_wallet_id,
-          wallet_id: t.to_wallet_id,
-          full_name: t.to_user.full_name,
-        });
-        if (results.length === 5) break;
-      }
-    }
-    return results;
-  }, [transfers]);
+  const recentRecipients = useMemo(() => getRecentRecipients(transfers), [transfers]);
 
   const defaultTime = TIME_OPTIONS.find((o) => o.value === '09:00')?.value ?? TIME_OPTIONS[0].value;
 
@@ -423,477 +223,167 @@ export function ScheduleMoneyModal({
       ? 'animate-in fade-in-0 slide-in-from-right-8 duration-300'
       : 'animate-in fade-in-0 slide-in-from-left-8 duration-300';
 
-  const TITLES = ['SELECT RECIPIENT', 'AMOUNT & CATEGORY', 'SCHEDULE', 'CONFIRM TRANSFER'];
+  const TITLES = ['Schedule a transfer', 'Amount', 'When', 'Confirm'];
 
-  const canSchedule = (date: string) => !!date;
+  const footer = scheduled ? (
+    <Button type="button" size="lg" className="w-full" onClick={handleClose}>
+      Done
+    </Button>
+  ) : (
+    <>
+      {sendMoney.isError && (
+        <p role="alert" className="mb-3 text-center text-sm text-destructive">
+          We couldn't schedule that transfer. Please try again.
+        </p>
+      )}
+      <form.Subscribe
+        selector={(s) => ({
+          amount: s.values.amount,
+          date: s.values.date,
+          isSubmitting: s.isSubmitting,
+        })}
+      >
+        {({ amount, date, isSubmitting }) => {
+          if (step === 4) {
+            return (
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={isSubmitting || sendMoney.isPending || !isOnline}
+                onClick={() => form.handleSubmit()}
+              >
+                {isSubmitting || sendMoney.isPending ? 'Scheduling…' : 'Schedule transfer'}
+              </Button>
+            );
+          }
+
+          const value = parseFloat(amount) || 0;
+          const canContinue = [!!recipient, value >= 10 && value <= balanceEGP, !!date][step - 1];
+
+          return (
+            <Button
+              type="button"
+              size="lg"
+              className="w-full"
+              disabled={!canContinue}
+              onClick={() => goTo(step + 1)}
+            >
+              {step === 3 ? 'Review' : 'Continue'}
+            </Button>
+          );
+        }}
+      </form.Subscribe>
+    </>
+  );
 
   return (
-    <DialogPrimitive.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) handleClose();
-      }}
+    <FlowDialog
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={scheduled ? 'Scheduled' : TITLES[step - 1]}
+      onBack={!scheduled && step > 1 ? () => goTo(step - 1) : undefined}
+      step={scheduled ? undefined : step}
+      totalSteps={4}
+      footer={footer}
     >
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            background: 'rgba(0,0,0,0.75)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-          }}
-        />
-        <DialogPrimitive.Content
-          aria-describedby={undefined}
-          className="animate-in fade-in-0 slide-in-from-bottom-6 duration-300"
-          style={{
-            position: 'fixed',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 1001,
-            width: '100%',
-            maxWidth: 640,
-            maxHeight: '92vh',
-            background: '#0d0d0d',
-            border: '4px solid #000',
-            boxShadow: '10px 10px 0 #000',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            outline: 'none',
+      {scheduled ? (
+        <div className="flex animate-in flex-col items-center py-6 text-center duration-300 fade-in-0 zoom-in-95">
+          <span className="mb-5 flex size-20 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Clock className="size-9" />
+          </span>
+          <p className="text-3xl font-bold tracking-tight tabular-nums">
+            EGP {fmtAmount(parseFloat(form.state.values.amount) || 0)}
+          </p>
+          <p className="mt-1 text-muted-foreground">Scheduled to {recipient?.full_name}</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            You'll find it in Payments, under Scheduled.
+          </p>
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
           }}
         >
-          <DialogPrimitive.Title
-            style={{
-              position: 'absolute',
-              width: 1,
-              height: 1,
-              overflow: 'hidden',
-              clip: 'rect(0,0,0,0)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Schedule Transfer
-          </DialogPrimitive.Title>
-
-          {/* Header */}
-          <div
-            style={{
-              borderBottom: '4px solid #00ff87',
-              padding: '18px 24px 0',
-              background: '#000',
-              flexShrink: 0,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: 18,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 8, height: 36, background: '#00ff87' }} />
-                <div>
-                  <div
-                    style={{
-                      fontFamily: 'monospace',
-                      fontSize: 10,
-                      letterSpacing: '0.22em',
-                      fontWeight: 700,
-                      color: '#555',
-                    }}
-                  >
-                    NEXUSPAY · SCHEDULED
-                  </div>
-                  <div
-                    style={{
-                      fontWeight: 700,
-                      fontSize: 22,
-                      letterSpacing: '-0.02em',
-                      color: '#fff',
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    {scheduled ? 'TRANSFER SCHEDULED' : TITLES[step - 1]}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleClose}
-                style={{
-                  border: '2px solid #333',
-                  background: 'transparent',
-                  color: '#666',
-                  width: 36,
-                  height: 36,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
-              >
-                <X size={16} strokeWidth={3} />
-              </button>
-            </div>
-            {!scheduled && <StepIndicator step={step} labels={STEP_LABELS} />}
-          </div>
-
-          {/* Body */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '22px 24px', minHeight: 0 }}>
-            {scheduled ? (
-              <div
-                className="animate-in fade-in-0 slide-in-from-right-8 duration-300"
-                style={{ textAlign: 'center', padding: '40px 0' }}
-              >
-                <div
-                  style={{
-                    width: 72,
-                    height: 72,
-                    background: '#00ff87',
-                    border: '4px solid #00ff87',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 20px',
-                  }}
-                >
-                  <Clock size={32} strokeWidth={2.5} color="#000" />
-                </div>
-                <div
-                  style={{ fontWeight: 700, fontSize: 32, letterSpacing: '-0.03em', color: '#fff' }}
-                >
-                  TRANSFER SCHEDULED
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'monospace',
-                    fontSize: 13,
-                    color: '#555',
-                    marginTop: 8,
-                    letterSpacing: '0.1em',
-                  }}
-                >
-                  EGP{' '}
-                  {(parseFloat(form.state.values.amount) || 0).toLocaleString('en-EG', {
-                    minimumFractionDigits: 2,
-                  })}{' '}
-                  → {recipient?.full_name}
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    color: '#444',
-                    marginTop: 6,
-                    letterSpacing: '0.1em',
-                  }}
-                >
-                  VIEW IN PAYMENTS → SCHEDULED
-                </div>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  form.handleSubmit();
-                }}
-              >
-                <div key={animKey}>
-                  {step === 1 && (
-                    <RecipientStep
-                      selectedRecipient={recipient}
-                      onSelect={handleSelectRecipient}
-                      onClear={handleClearStep1}
-                      animClass={animClass}
-                      recentRecipients={recentRecipients}
-                    />
-                  )}
-                  {step === 2 && recipient && (
-                    <form.Field name="amount">
-                      {(amountF) => (
-                        <form.Field name="category">
-                          {(categoryF) => (
-                            <AmountStep
-                              recipient={recipient}
-                              onClearRecipient={handleClearRecipient}
-                              balanceInPiastres={balanceInPiastres}
-                              amountField={{
-                                value: amountF.state.value,
-                                onChange: amountF.handleChange,
-                                onBlur: amountF.handleBlur,
-                                name: amountF.name,
-                              }}
-                              categoryField={{
-                                value: categoryF.state.value,
-                                onChange: categoryF.handleChange,
-                              }}
-                              animClass={animClass}
-                            />
-                          )}
-                        </form.Field>
-                      )}
-                    </form.Field>
-                  )}
-                  {step === 3 && recipient && (
-                    <form.Field name="date">
-                      {(dateF) => (
-                        <form.Field name="time">
-                          {(timeF) => (
-                            <ScheduleStep
-                              recipient={recipient}
-                              dateField={{ value: dateF.state.value, onChange: dateF.handleChange }}
-                              timeField={{ value: timeF.state.value, onChange: timeF.handleChange }}
-                              animClass={animClass}
-                            />
-                          )}
-                        </form.Field>
-                      )}
-                    </form.Field>
-                  )}
-                  {step === 4 && recipient && (
-                    <form.Subscribe
-                      selector={(s) => ({
-                        amount: s.values.amount,
-                        category: s.values.category,
-                        date: s.values.date,
-                        time: s.values.time,
-                      })}
-                    >
-                      {({ amount, category, date, time }) => (
-                        <ScheduleConfirmStep
-                          recipient={recipient}
-                          amount={amount}
-                          category={category}
-                          date={date}
-                          time={time}
-                          animClass={animClass}
-                        />
-                      )}
-                    </form.Subscribe>
-                  )}
-                </div>
-              </form>
+          <div key={animKey}>
+            {step === 1 && (
+              <RecipientStep
+                selectedRecipient={recipient}
+                onSelect={handleSelectRecipient}
+                onClear={handleClearStep1}
+                animClass={animClass}
+                recentRecipients={recentRecipients}
+              />
             )}
-          </div>
-
-          {/* Footer */}
-          {!scheduled ? (
-            <div
-              style={{
-                borderTop: '2px solid #1a1a1a',
-                padding: '16px 24px',
-                display: 'flex',
-                gap: 12,
-                background: '#000',
-                flexShrink: 0,
-              }}
-            >
-              {step === 1 ? (
-                <button
-                  onClick={handleClose}
-                  type="button"
-                  style={{
-                    border: '2px solid #333',
-                    background: 'transparent',
-                    color: '#888',
-                    padding: '14px 20px',
-                    fontWeight: 700,
-                    fontSize: 13,
-                    letterSpacing: '0.1em',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  CANCEL
-                </button>
-              ) : (
-                <button
-                  onClick={() => goTo(step - 1)}
-                  type="button"
-                  style={{
-                    border: '2px solid #444',
-                    background: 'transparent',
-                    color: '#ccc',
-                    padding: '14px 20px',
-                    fontWeight: 700,
-                    fontSize: 13,
-                    letterSpacing: '0.1em',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  <ArrowLeft size={14} strokeWidth={2.5} /> BACK
-                </button>
-              )}
-
-              <div style={{ flex: 1 }} />
-
+            {step === 2 && recipient && (
+              <form.Field name="amount">
+                {(amountF) => (
+                  <form.Field name="category">
+                    {(categoryF) => (
+                      <AmountStep
+                        recipient={recipient}
+                        onClearRecipient={handleClearRecipient}
+                        balanceInPiastres={balanceInPiastres}
+                        amountField={{
+                          value: amountF.state.value,
+                          onChange: amountF.handleChange,
+                          onBlur: amountF.handleBlur,
+                          name: amountF.name,
+                        }}
+                        categoryField={{
+                          value: categoryF.state.value,
+                          onChange: categoryF.handleChange,
+                        }}
+                        animClass={animClass}
+                      />
+                    )}
+                  </form.Field>
+                )}
+              </form.Field>
+            )}
+            {step === 3 && recipient && (
+              <form.Field name="date">
+                {(dateF) => (
+                  <form.Field name="time">
+                    {(timeF) => (
+                      <ScheduleStep
+                        recipient={recipient}
+                        dateField={{ value: dateF.state.value, onChange: dateF.handleChange }}
+                        timeField={{ value: timeF.state.value, onChange: timeF.handleChange }}
+                        animClass={animClass}
+                      />
+                    )}
+                  </form.Field>
+                )}
+              </form.Field>
+            )}
+            {step === 4 && recipient && (
               <form.Subscribe
                 selector={(s) => ({
                   amount: s.values.amount,
+                  category: s.values.category,
                   date: s.values.date,
-                  isSubmitting: s.isSubmitting,
+                  time: s.values.time,
                 })}
               >
-                {({ amount, date, isSubmitting }) => {
-                  const canNext1 = !!recipient;
-                  const canNext2 =
-                    (parseFloat(amount) || 0) >= 10 && (parseFloat(amount) || 0) <= balanceEGP;
-                  const canNext3 = canSchedule(date);
-
-                  if (step === 1) {
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => canNext1 && goTo(2)}
-                        disabled={!canNext1}
-                        style={nextBtnStyle(canNext1)}
-                      >
-                        NEXT →
-                      </button>
-                    );
-                  }
-                  if (step === 2) {
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => canNext2 && goTo(3)}
-                        disabled={!canNext2}
-                        style={nextBtnStyle(canNext2)}
-                      >
-                        NEXT →
-                      </button>
-                    );
-                  }
-                  if (step === 3) {
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => canNext3 && goTo(4)}
-                        disabled={!canNext3}
-                        style={nextBtnStyle(canNext3)}
-                      >
-                        REVIEW →
-                      </button>
-                    );
-                  }
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => form.handleSubmit()}
-                      disabled={isSubmitting || sendMoney.isPending || !isOnline}
-                      style={{
-                        border: '3px solid #000',
-                        background: '#00ff87',
-                        color: '#000',
-                        padding: '14px 28px',
-                        fontWeight: 700,
-                        fontSize: 14,
-                        letterSpacing: '0.1em',
-                        cursor: isSubmitting || sendMoney.isPending ? 'wait' : 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        boxShadow: '4px 4px 0 #000',
-                        opacity: isSubmitting || sendMoney.isPending ? 0.7 : 1,
-                        fontFamily: 'inherit',
-                      }}
-                    >
-                      <Clock size={16} strokeWidth={2.5} />
-                      {isSubmitting || sendMoney.isPending ? 'SCHEDULING…' : 'SCHEDULE TRANSFER'}
-                    </button>
-                  );
-                }}
+                {({ amount, category, date, time }) => (
+                  <ScheduleConfirmStep
+                    recipient={recipient}
+                    amount={amount}
+                    category={category}
+                    date={date}
+                    time={time}
+                    animClass={animClass}
+                  />
+                )}
               </form.Subscribe>
-            </div>
-          ) : (
-            <div
-              style={{
-                borderTop: '2px solid #1a1a1a',
-                padding: '16px 24px',
-                background: '#000',
-                flexShrink: 0,
-              }}
-            >
-              <button
-                onClick={handleClose}
-                type="button"
-                style={{
-                  border: '3px solid #000',
-                  background: '#00ff87',
-                  color: '#000',
-                  padding: '14px 28px',
-                  fontWeight: 700,
-                  fontSize: 14,
-                  letterSpacing: '0.1em',
-                  cursor: 'pointer',
-                  width: '100%',
-                  boxShadow: '4px 4px 0 #000',
-                  fontFamily: 'inherit',
-                }}
-              >
-                CLOSE
-              </button>
-            </div>
-          )}
-
-          {sendMoney.isError && (
-            <div
-              style={{
-                padding: '10px 24px',
-                background: '#1a0000',
-                borderTop: '2px solid #ba1a1a',
-                display: 'flex',
-                gap: 8,
-                alignItems: 'center',
-              }}
-            >
-              <AlertTriangle size={14} strokeWidth={2.5} color="#ff4444" />
-              <span
-                style={{
-                  fontFamily: 'monospace',
-                  fontSize: 11,
-                  letterSpacing: '0.1em',
-                  color: '#ff4444',
-                  fontWeight: 700,
-                }}
-              >
-                SCHEDULING FAILED — PLEASE TRY AGAIN
-              </span>
-            </div>
-          )}
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+            )}
+          </div>
+        </form>
+      )}
+    </FlowDialog>
   );
-}
-
-function nextBtnStyle(enabled: boolean): React.CSSProperties {
-  return {
-    border: `3px solid ${enabled ? '#000' : '#1a1a1a'}`,
-    background: enabled ? '#00ff87' : '#1a1a1a',
-    color: enabled ? '#000' : '#333',
-    padding: '14px 28px',
-    fontWeight: 700,
-    fontSize: 14,
-    letterSpacing: '0.1em',
-    cursor: enabled ? 'pointer' : 'not-allowed',
-    boxShadow: enabled ? '4px 4px 0 #000' : 'none',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    transition: 'all 0.15s',
-    fontFamily: 'inherit',
-  };
 }

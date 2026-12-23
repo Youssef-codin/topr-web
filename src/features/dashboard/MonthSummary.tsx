@@ -5,46 +5,34 @@ interface MonthSummaryProps {
   summary: IMonthSummary;
 }
 
-function formatSigned(piastres: number): string {
-  const sign = piastres > 0 ? '+' : piastres < 0 ? '-' : '';
-  return `${sign}${formatCurrency(Math.abs(piastres))}`;
-}
-
 export function MonthSummary({ summary }: MonthSummaryProps) {
+  const sent = Math.abs(summary.totalSentInPiastres);
+  const received = summary.totalReceivedInPiastres;
+  const max = Math.max(sent, received, 1);
+  const rows = [
+    { label: 'Money in', value: received, bar: 'bg-brand' },
+    { label: 'Money out', value: sent, bar: 'bg-primary' },
+  ];
+
   return (
-    <section className="border-2 border-black bg-black p-6 text-white shadow-[6px_6px_0px_#000000]">
-      <header className="border-b-2 border-white/30 pb-3">
-        <h2 className="text-xl font-semibold uppercase tracking-tight">This Month</h2>
-      </header>
-
-      <div className="mt-6 space-y-6">
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-white/50">
-            Total Sent
-          </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {formatSigned(summary.totalSentInPiastres)}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-white/50">
-            Total Received
-          </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-[#00ff87]">
-            {formatSigned(summary.totalReceivedInPiastres)}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-white/50">
-            Transactions
-          </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-white">
-            {summary.transactionsCount}
-          </p>
-        </div>
-      </div>
+    <section className="rounded-3xl bg-background p-6">
+      <h2 className="text-2xl font-bold tracking-tight">This month</h2>
+      <dl className="mt-5 space-y-5">
+        {rows.map((row) => (
+          <div key={row.label}>
+            <dt className="text-sm text-muted-foreground">{row.label}</dt>
+            <dd className="text-2xl font-semibold tracking-tight tabular-nums">
+              {formatCurrency(row.value)}
+              <span
+                aria-hidden="true"
+                className={`mt-2 block h-3 rounded-full ${row.bar}`}
+                style={{ width: `${Math.max(4, (row.value / max) * 100)}%` }}
+              />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-6 text-sm text-muted-foreground">{summary.transactionsCount} transactions</p>
     </section>
   );
 }

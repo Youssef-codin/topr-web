@@ -1,5 +1,5 @@
 {
-  "projectName": "nexus",
+  "projectName": "topr",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "pnpm",

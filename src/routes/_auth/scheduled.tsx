@@ -7,10 +7,8 @@ export const Route = createFileRoute('/_auth/scheduled')({
 function Scheduled() {
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold text-black uppercase tracking-tight">
-        Scheduled Transfers
-      </h1>
-      <p className="text-neutral-600 font-medium">
+      <h1 className="text-4xl font-bold tracking-[-0.04em]">Scheduled transfers</h1>
+      <p className="text-muted-foreground">
         To create a scheduled transfer, go to Transfers and set a future date.
       </p>
     </div>

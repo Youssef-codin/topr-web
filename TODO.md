@@ -1,4 +1,4 @@
-# Nexus Pay
+# Topr
 
 - Add retry button for transfers and payment incase they fail
 - Analytics tab
