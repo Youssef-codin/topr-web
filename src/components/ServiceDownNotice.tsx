@@ -11,13 +11,10 @@ export const GITHUB_URL = 'https://github.com/Youssef-codin/topr-web';
 export function ServiceDownNotice() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-canvas">
-      <header className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8">
-        <ToprLogo />
-      </header>
-
-      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-14 px-5 pt-6 pb-16 sm:px-8 lg:grid-cols-2 lg:gap-20">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-14 px-5 py-12 sm:px-8 lg:grid-cols-2 lg:gap-20">
         <div className="text-center lg:text-left">
-          <p className="font-medium text-muted-foreground">503 · Funds not found</p>
+          <ToprLogo className="text-4xl" />
+          <p className="mt-8 font-medium text-muted-foreground">503 · Funds not found</p>
           <h1 className="mt-3 text-5xl leading-[1.02] font-bold tracking-[-0.05em] sm:text-7xl">
             AWS pulled the plug
           </h1>
@@ -35,7 +32,7 @@ export function ServiceDownNotice() {
         </div>
 
         <div className="relative mx-auto w-full max-w-md">
-          <ToprCard holder="Insufficient Funds" />
+          <ToprCard />
           <div className="relative mx-auto -mt-3 flex w-[88%] items-center gap-3 rounded-full bg-background p-3 pr-5 shadow-[0_16px_32px_-12px_rgba(0,0,0,0.3)]">
             <UserAvatar name="Jeff" className="bg-canvas" />
             <span className="min-w-0 flex-1">
