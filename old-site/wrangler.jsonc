@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The old address, nexuspay.youssef-alshenawy.workers.dev. Every path shows the same page, which sends people on.
+  "name": "nexuspay",
+  "compatibility_date": "2026-05-13",
+  "assets": {
+    "directory": "public",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { ShieldCheck } from 'lucide-react';
-import { signInUrl, signUpUrl } from '#/api/portl';
+import { demoUrl, signInUrl, signUpUrl } from '#/api/portl';
 import { ToprCard } from '#/components/ToprCard';
 import { ToprLogo } from '#/components/ToprLogo';
 import { UserAvatar } from '#/components/UserAvatar';
@@ -66,6 +66,9 @@ function Actions() {
     <div className="flex flex-wrap items-start justify-center gap-3">
       <Button asChild size="lg" variant="brand">
         <a href={signUpUrl()}>Get started</a>
+      </Button>
+      <Button asChild size="lg" variant="outline">
+        <a href={demoUrl()}>Try the demo</a>
       </Button>
     </div>
   );
