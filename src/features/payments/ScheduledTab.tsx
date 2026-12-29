@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CalendarClock, Plus, X } from 'lucide-react';
 import { errorMessage } from '#/api/errors';
+import { DateTile } from '#/components/DateTile';
 import { EmptyState } from '#/components/EmptyState';
 import { ListSkeleton } from '#/components/LoadingSpinner';
 import { MoneyRow } from '#/components/MoneyRow';
@@ -60,14 +61,7 @@ function ScheduledRow({ item, onCancel }: ScheduledRowProps) {
 
   return (
     <MoneyRow
-      leading={
-        <span className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-secondary leading-none">
-          <span className="text-xs font-medium">
-            {date.toLocaleString('en-US', { month: 'short' })}
-          </span>
-          <span className="mt-1 text-xl font-bold tabular-nums">{date.getDate()}</span>
-        </span>
-      }
+      leading={<DateTile date={date} />}
       title={item.to_username}
       subtitle={`${formatTime(item.scheduled_at)} · ${subtitle}`}
       amount={formatCurrency(item.amount)}

@@ -52,6 +52,7 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
 
   function handlePay(name: string) {
     setCardholderName(name);
+    setConfirmError(null);
     setStep(3);
   }
 
@@ -117,6 +118,7 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
           <ConfirmStep
             amountEGP={amountEGP}
             onConfirm={handleConfirm}
+            onChangeCard={() => setStep(2)}
             isLoading={isConfirming || !isOnline}
             error={confirmError}
           />

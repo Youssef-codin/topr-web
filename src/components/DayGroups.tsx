@@ -8,10 +8,10 @@ interface DayGroupsProps<T> {
 
 export function DayGroups<T>({ items, getDate, renderItem }: DayGroupsProps<T>) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {groupByDay(items, getDate).map((group) => (
         <section key={group.label}>
-          <h3 className="text-sm font-medium text-muted-foreground">{group.label}</h3>
+          <h3 className="mb-1.5 border-b pb-2 text-sm font-semibold">{group.label}</h3>
           <ul>{group.items.map(renderItem)}</ul>
         </section>
       ))}

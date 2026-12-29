@@ -184,19 +184,27 @@ export function AmountStep({
       <div className="text-center">
         <div ref={amountBoxRef} className="flex items-baseline justify-center gap-2">
           <span className="text-2xl font-bold">EGP</span>
-          <input
-            name={amountField.name}
-            type="text"
-            inputMode="decimal"
-            aria-label="Amount in Egyptian pounds"
-            aria-invalid={hasError}
-            value={amountField.value}
-            onChange={(e) => handleAmountChange(e.target.value)}
-            onBlur={handleBlur}
-            placeholder="0"
-            size={Math.max(1, amountField.value.length)}
-            className="max-w-[70%] bg-transparent text-6xl font-bold tracking-[-0.04em] tabular-nums outline-none placeholder:text-muted-foreground/40 aria-invalid:text-destructive"
-          />
+          {/* The hidden copy of the text sets the width, so the input is exactly as wide as its digits. */}
+          <div className="inline-grid max-w-[70%] grid-cols-1 overflow-hidden text-6xl font-bold tracking-[-0.04em] tabular-nums">
+            <span
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 px-0.5 whitespace-pre"
+            >
+              {amountField.value || '0'}
+            </span>
+            <input
+              name={amountField.name}
+              type="text"
+              inputMode="decimal"
+              aria-label="Amount in Egyptian pounds"
+              aria-invalid={hasError}
+              value={amountField.value}
+              onChange={(e) => handleAmountChange(e.target.value)}
+              onBlur={handleBlur}
+              placeholder="0"
+              className="col-start-1 row-start-1 w-0 min-w-full bg-transparent px-0.5 tracking-[inherit] outline-none placeholder:text-muted-foreground/40 aria-invalid:text-destructive"
+            />
+          </div>
         </div>
         <p
           role={hasError ? 'alert' : undefined}
