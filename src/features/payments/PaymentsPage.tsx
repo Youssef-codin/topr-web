@@ -23,6 +23,14 @@ export function tabForPath(pathname: string): TabId {
   return tab?.id ?? 'wallet';
 }
 
+/** Slides the new tab in from the side the pill is moving towards. */
+function tabAnimation(from: TabId, to: TabId): string {
+  const fromIndex = TABS.findIndex(({ id }) => id === from);
+  const toIndex = TABS.findIndex(({ id }) => id === to);
+  const side = toIndex > fromIndex ? 'slide-in-from-right-4' : 'slide-in-from-left-4';
+  return `animate-in fade-in-0 duration-250 ease-out ${side}`;
+}
+
 interface PaymentsPageProps {
   activeTab: TabId;
 }
@@ -33,6 +41,12 @@ export function PaymentsPage({ activeTab }: PaymentsPageProps) {
   const [sendOpen, setSendOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const { data: account } = useAccount();
+
+  // Empty at first, so only a tab change animates and not opening the page.
+  const [shown, setShown] = useState({ tab: activeTab, animation: '' });
+  if (shown.tab !== activeTab) {
+    setShown({ tab: activeTab, animation: tabAnimation(shown.tab, activeTab) });
+  }
 
   const handleTabClick = (tab: TabId) => {
     const target = TABS.find((t) => t.id === tab);
@@ -71,7 +85,7 @@ export function PaymentsPage({ activeTab }: PaymentsPageProps) {
         </nav>
       </div>
 
-      <div>
+      <div key={activeTab} className={shown.animation}>
         {activeTab === 'wallet' && <WalletTab onDeposit={() => setDepositOpen(true)} />}
         {activeTab === 'transfers' && <TransfersTab onNewTransfer={() => setSendOpen(true)} />}
         {activeTab === 'scheduled' && <ScheduledTab onNewSchedule={() => setScheduleOpen(true)} />}
