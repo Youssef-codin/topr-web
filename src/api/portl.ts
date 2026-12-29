@@ -15,6 +15,8 @@ function accountPage(page: 'sign-in' | 'sign-up' | 'sign-out', returnPath: strin
 
 export const signInUrl = (returnPath = '/dashboard') => accountPage('sign-in', returnPath);
 export const signUpUrl = (returnPath = '/dashboard') => accountPage('sign-up', returnPath);
+/** portl's sign-in page with the shared demo account filled in. */
+export const demoUrl = () => `${signInUrl()}&demo=1`;
 export const signOutUrl = () => accountPage('sign-out', '/');
 
 /** Trades portl's session cookie for an access token. Null means nobody is signed in. */

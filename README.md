@@ -32,6 +32,9 @@ in locally, run portl with `TOPR_WEB_ORIGIN=http://localhost:8000` and `TOPR_URL
 A Cloudflare Pages project that topr's Terraform creates, at `topr.portl.software`. `bun run deploy` builds with the
 values in `.env` and uploads `dist/`.
 
+`old-site/` is the "NexusPay is now Topr" page at the old `workers.dev` address. It is a separate Worker:
+`bunx wrangler deploy -c old-site/wrangler.jsonc`.
+
 ---
 
 ## Commands
