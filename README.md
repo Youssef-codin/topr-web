@@ -1,16 +1,41 @@
-# Topr: Payment Wallet
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="topr: one wallet to add, send and schedule money" width="100%">
+</p>
 
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Bun](https://img.shields.io/badge/Bun-runtime-fbf0df?style=flat-square&logo=bun&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Biome](https://img.shields.io/badge/Biome-linter-60A5FA?style=flat-square&logo=biome&logoColor=white)
-[![Backend](https://img.shields.io/badge/Backend-Youssef--codin%2Ftopr-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Youssef-codin/topr)
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-087EA4?style=flat-square&logo=react&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Bun" src="https://img.shields.io/badge/Bun-0C0D0F?style=flat-square&logo=bun&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white">
+  <img alt="TanStack" src="https://img.shields.io/badge/TanStack-C2410C?style=flat-square&logo=tanstack&logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind%20CSS-0E7490?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Stripe" src="https://img.shields.io/badge/Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white">
+  <img alt="Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare%20Pages-C2570C?style=flat-square&logo=cloudflarepages&logoColor=white">
+  <img alt="Biome" src="https://img.shields.io/badge/Biome-2563EB?style=flat-square&logo=biome&logoColor=white">
+</p>
 
-Send money, schedule transfers, manage your wallet balance.
+<p align="center">
+  <a href="https://topr.portl.software"><strong>Try it live</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#testing-payments-stripe">Test cards</a> ·
+  <a href="https://github.com/Youssef-codin/topr">Backend</a>
+</p>
 
----
+# Topr web
+
+The web app for Topr, a digital wallet. A portfolio project, not a real bank.
+
+- **Add money.** Top up your balance by card, through Stripe.
+- **Send it.** Find someone by username and pay them from your balance.
+- **Schedule it.** Pick a date and time, and the transfer runs by itself.
+
+| Repo                                            | Does                                      |
+| ----------------------------------------------- | ----------------------------------------- |
+| **topr-web**                                    | the web app, this repo                    |
+| [topr](https://github.com/Youssef-codin/topr)   | the wallet API and its ledger, in Go      |
+| [portl](https://github.com/Youssef-codin/portl) | sign-in, and the gateway in front of topr |
 
 ## Quick Start
 
@@ -35,8 +60,6 @@ values in `.env` and uploads `dist/`.
 `old-site/` is the "NexusPay is now Topr" page at the old `workers.dev` address. It is a separate Worker:
 `bunx wrangler deploy -c old-site/wrangler.jsonc`.
 
----
-
 ## Commands
 
 | Command          | Description                   |
@@ -48,22 +71,18 @@ values in `.env` and uploads `dist/`.
 | `bun run lint`   | Lint with Biome               |
 | `bun run format` | Format with Biome             |
 
----
-
 ## Tech Stack
 
-|                   |                              |
+| Part              | Uses                         |
 | ----------------- | ---------------------------- |
 | **Framework**     | React 19 + TypeScript        |
 | **Build**         | Vite 8 + Bun                 |
 | **Routing**       | TanStack Router (file-based) |
 | **Data Fetching** | TanStack Query v5            |
-| **State**         | Zustand            |
-| **Forms**         | TanStack Form + Zod        |
+| **State**         | Zustand                      |
+| **Forms**         | TanStack Form + Zod          |
 | **Styling**       | Tailwind v4 + shadcn/ui      |
 | **Payments**      | Stripe                       |
-
----
 
 ## Testing Payments (Stripe)
 
