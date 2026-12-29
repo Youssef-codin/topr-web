@@ -1,6 +1,6 @@
-import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowLeftRight, ChartColumn, House, LogOut } from 'lucide-react';
+import { signOutUrl } from '#/api/portl';
 import { ToprLogo } from '#/components/ToprLogo';
 import {
   DropdownMenu,
@@ -8,9 +8,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu';
+import { useAccount } from '#/hooks/use-account';
 import { getInitials } from '#/lib/formatters';
 import { cn } from '#/lib/utils';
-import { useAuthStore } from '#/store/auth-store';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/dashboard', icon: House },
@@ -58,16 +58,7 @@ function NavItems({ mobile }: { mobile?: boolean }) {
 }
 
 function UserMenu() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
-
-  function handleLogout() {
-    logout();
-    queryClient.clear();
-    navigate({ to: '/login' });
-  }
+  const { data: account } = useAccount();
 
   return (
     <DropdownMenu>
@@ -77,17 +68,18 @@ function UserMenu() {
           aria-label="User menu"
           className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground outline-none transition-opacity hover:opacity-85 focus-visible:ring-3 focus-visible:ring-ring/40"
         >
-          {getInitials(user?.full_name)}
+          {getInitials(account?.username)}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60 rounded-2xl p-2">
         <div className="px-3 py-2">
-          <p className="truncate text-sm font-semibold">{user?.full_name}</p>
-          <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+          <p className="truncate text-sm font-semibold">{account?.username}</p>
         </div>
-        <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-xl px-3 py-2">
-          <LogOut className="mr-2 size-4" />
-          Sign out
+        <DropdownMenuItem asChild className="cursor-pointer rounded-xl px-3 py-2">
+          <a href={signOutUrl()}>
+            <LogOut className="mr-2 size-4" />
+            Sign out
+          </a>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

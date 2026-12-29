@@ -1,13 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nexuspay",
+  // A Cloudflare Pages project, made by topr's Terraform. Pages serves index.html for unknown paths
+  // because there is no 404.html.
+  "name": "topr",
   "compatibility_date": "2026-05-13",
-  "observability": {
-    "enabled": true
-  },
-  "assets": {
-    "directory": "dist",
-    "not_found_handling": "single-page-application"
-  },
-  "compatibility_flags": ["nodejs_compat"]
+  "pages_build_output_dir": "dist"
 }

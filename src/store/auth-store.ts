@@ -1,45 +1,20 @@
 import { create } from 'zustand';
-import type { User } from '#/types';
 
-const STORAGE_KEY = 'topr-user';
-// Pre-rebrand key, still read so returning users keep their session.
-const LEGACY_STORAGE_KEY = 'nexuspay-user';
-
-function readPersistedUser(): Pick<User, 'email' | 'full_name'> | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Pick<User, 'email' | 'full_name'>) : null;
-  } catch {
-    return null;
-  }
-}
+/** `unavailable` means portl could not be asked, so it is not known whether the user is signed in. */
+export type SessionStatus = 'signed-in' | 'signed-out' | 'unavailable';
 
 interface AuthState {
+  status: SessionStatus;
   accessToken: string | null;
-  user: User | null;
-  isAuthenticated: boolean;
-  setToken: (accessToken: string) => void;
-  setUser: (user: User) => void;
-  login: (accessToken: string, user: User) => void;
-  logout: () => void;
+  signedIn: (accessToken: string) => void;
+  signedOut: () => void;
+  unavailable: () => void;
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
+  status: 'signed-out',
   accessToken: null,
-  user: readPersistedUser() as User | null,
-  isAuthenticated: false,
-  setToken: (accessToken) => set({ accessToken, isAuthenticated: true }),
-  setUser: (user) => set({ user, isAuthenticated: true }),
-  login: (accessToken, user) => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ email: user.email, full_name: user.full_name })
-    );
-    set({ accessToken, user, isAuthenticated: true });
-  },
-  logout: () => {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
-    set({ accessToken: null, user: null, isAuthenticated: false });
-  },
+  signedIn: (accessToken) => set({ status: 'signed-in', accessToken }),
+  signedOut: () => set({ status: 'signed-out', accessToken: null }),
+  unavailable: () => set({ status: 'unavailable', accessToken: null }),
 }));

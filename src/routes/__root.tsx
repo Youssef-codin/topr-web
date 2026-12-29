@@ -46,9 +46,6 @@ function RootNotFound() {
       <Button asChild size="lg">
         <Link to="/dashboard">Go home</Link>
       </Button>
-      <Button asChild size="lg" variant="secondary">
-        <Link to="/login">Back to sign in</Link>
-      </Button>
     </NoticeScreen>
   );
 }

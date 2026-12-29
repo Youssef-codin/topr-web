@@ -3,7 +3,7 @@ import { CardNumberElement, CardExpiryElement, CardCvcElement } from '@stripe/re
 import type { StripeCardNumberElementChangeEvent } from '@stripe/stripe-js';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { calcFee, fmtEGP } from './fees';
+import { fmtEGP } from './format';
 
 interface CardStepProps {
   amountEGP: number;
@@ -31,9 +31,6 @@ export function CardStep({ amountEGP, onPay }: CardStepProps) {
   const [cardExpiryComplete, setCardExpiryComplete] = useState(false);
   const [cardCvcComplete, setCardCvcComplete] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const fee = calcFee(amountEGP);
-  const total = amountEGP + fee;
 
   function handlePay() {
     if (!cardNumComplete || !cardExpiryComplete || !cardCvcComplete || !name.trim()) {
@@ -93,7 +90,7 @@ export function CardStep({ amountEGP, onPay }: CardStepProps) {
       )}
 
       <Button type="button" size="lg" onClick={handlePay}>
-        Pay {fmtEGP(total)}
+        Pay {fmtEGP(amountEGP)}
       </Button>
 
       <p className="text-center text-xs text-muted-foreground">Card payments secured by Stripe</p>

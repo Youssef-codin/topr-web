@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CalendarClock, Plus, X } from 'lucide-react';
+import { errorMessage } from '#/api/errors';
 import { EmptyState } from '#/components/EmptyState';
 import { ListSkeleton } from '#/components/LoadingSpinner';
 import { MoneyRow } from '#/components/MoneyRow';
@@ -9,20 +10,17 @@ import { TabLayout } from '#/components/TabLayout';
 import { StatusPill } from '#/components/StatusPill';
 import { Button } from '#/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '#/components/ui/dialog';
-import { useScheduledTransfers, useCancelScheduled } from '#/hooks/use-scheduled';
-import { useTransfers } from '#/hooks/use-transfers';
+import { useAccount } from '#/hooks/use-account';
+import { useCancelScheduled, useTransfers } from '#/hooks/use-transfers';
 import { formatCurrency } from '#/lib/formatters';
 import { formatTime } from '#/lib/time';
+import { scheduledTransfers } from '#/lib/transfers';
 import { customToast } from '#/lib/toast';
-import type { ScheduledTransfer, Transfer } from '#/types';
+import type { Transfer } from '#/types';
 import type { TransferNote } from '#/types/dashboard';
 
 interface ScheduledTabProps {
   onNewSchedule: () => void;
-}
-
-interface EnrichedScheduled extends ScheduledTransfer {
-  transfer?: Transfer;
 }
 
 const NOTE_LABELS: Record<TransferNote, string> = {
@@ -36,34 +34,28 @@ const NOTE_LABELS: Record<TransferNote, string> = {
   other: 'Scheduled transfer',
 };
 
-type ScheduleStatus = 'upcoming' | 'sent' | 'failed' | 'cancelled';
-
-function deriveStatus(item: EnrichedScheduled): ScheduleStatus {
-  if (item.deleted_at) return 'cancelled';
-  if (item.executed_at) {
-    return item.transfer?.status === 'failed' ? 'failed' : 'sent';
-  }
-  return 'upcoming';
-}
+const STATUS_LABEL = {
+  pending: 'upcoming',
+  completed: 'sent',
+  failed: 'failed',
+  cancelled: 'cancelled',
+} as const;
 
 const STATUS_TONE = {
-  upcoming: 'info',
-  sent: 'positive',
+  pending: 'info',
+  completed: 'positive',
   failed: 'negative',
   cancelled: 'neutral',
 } as const;
 
-function ScheduledRow({ item, onCancel }: { item: EnrichedScheduled; onCancel: () => void }) {
-  const t = item.transfer;
-  const counterparty = t
-    ? t.direction === 'debit'
-      ? t.to_user.full_name
-      : t.from_user.full_name
-    : 'Unknown recipient';
+interface ScheduledRowProps {
+  item: Transfer & { scheduled_at: string };
+  onCancel: () => void;
+}
 
-  const note = t?.note as TransferNote | undefined;
-  const subtitle = note ? NOTE_LABELS[note] : 'Scheduled transfer';
-  const status = deriveStatus(item);
+function ScheduledRow({ item, onCancel }: ScheduledRowProps) {
+  const note = item.note as TransferNote | null;
+  const subtitle = (note && NOTE_LABELS[note]) || 'Scheduled transfer';
   const date = new Date(item.scheduled_at);
 
   return (
@@ -76,15 +68,15 @@ function ScheduledRow({ item, onCancel }: { item: EnrichedScheduled; onCancel: (
           <span className="mt-1 text-xl font-bold tabular-nums">{date.getDate()}</span>
         </span>
       }
-      title={counterparty}
+      title={item.to_username}
       subtitle={`${formatTime(item.scheduled_at)} · ${subtitle}`}
-      amount={t && formatCurrency(t.amount_in_piastres)}
-      badge={<StatusPill tone={STATUS_TONE[status]}>{status}</StatusPill>}
+      amount={formatCurrency(item.amount)}
+      badge={<StatusPill tone={STATUS_TONE[item.status]}>{STATUS_LABEL[item.status]}</StatusPill>}
       action={
-        status === 'upcoming' && (
+        item.status === 'pending' && (
           <Button type="button" variant="ghost" size="icon-sm" onClick={onCancel}>
             <X />
-            <span className="sr-only">Cancel scheduled transfer to {counterparty}</span>
+            <span className="sr-only">Cancel scheduled transfer to {item.to_username}</span>
           </Button>
         )
       }
@@ -97,11 +89,9 @@ const PAGE_SIZE = 10;
 export function ScheduledTab({ onNewSchedule }: ScheduledTabProps) {
   const [page, setPage] = useState(1);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const { data: scheduled = [], isLoading } = useScheduledTransfers();
-  const { data: transfers = [] } = useTransfers();
-
-  const scheduledList = scheduled ?? [];
-  const transfersList = transfers ?? [];
+  const { data: account } = useAccount();
+  const { data: transfers = [], isLoading } = useTransfers();
+  const scheduled = scheduledTransfers(transfers, account?.id ?? '');
   const cancelScheduled = useCancelScheduled();
 
   const handleCancelConfirm = () => {
@@ -112,27 +102,20 @@ export function ScheduledTab({ onNewSchedule }: ScheduledTabProps) {
           description: 'The scheduled transfer has been removed.',
         });
       },
-      onError: () => {
+      onError: (error) => {
         customToast.error("Couldn't cancel", {
-          description: 'Something went wrong. Please try again.',
+          description: errorMessage(error, 'Something went wrong. Please try again.'),
         });
       },
       onSettled: () => setConfirmId(null),
     });
   };
 
-  const enriched: EnrichedScheduled[] = scheduledList.map((s) => ({
-    ...s,
-    transfer: transfersList.find((t) => t.id === s.transfer_id),
-  }));
+  const upcoming = scheduled.filter((transfer) => transfer.status === 'pending');
 
-  const active = enriched.filter((s) => !s.executed_at && !s.deleted_at);
-
-  const totalPages = Math.ceil(enriched.length / PAGE_SIZE);
+  const totalPages = Math.ceil(scheduled.length / PAGE_SIZE);
   const startIndex = (page - 1) * PAGE_SIZE;
-  const paginatedItems = [...enriched]
-    .sort((a, b) => new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime())
-    .slice(startIndex, startIndex + PAGE_SIZE);
+  const paginatedItems = scheduled.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
     <>
@@ -140,8 +123,8 @@ export function ScheduledTab({ onNewSchedule }: ScheduledTabProps) {
         summary={
           <SummaryPanel
             label="Upcoming transfers"
-            value={String(active.length)}
-            detail={`${scheduledList.length} scheduled in total`}
+            value={String(upcoming.length)}
+            detail={`${scheduled.length} scheduled in total`}
           >
             <Button
               type="button"
@@ -158,7 +141,7 @@ export function ScheduledTab({ onNewSchedule }: ScheduledTabProps) {
       >
         {isLoading ? (
           <ListSkeleton />
-        ) : enriched.length === 0 ? (
+        ) : scheduled.length === 0 ? (
           <EmptyState
             icon={CalendarClock}
             title="Nothing scheduled"

@@ -16,10 +16,21 @@ Send money, schedule transfers, manage your wallet balance.
 
 ```bash
 bun install
+cp .env.example .env   # then fill it in
 bun run dev
 ```
 
-Visit `http://localhost:8000`
+Visit `http://localhost:8000`.
+
+Signing in is [portl](https://github.com/Youssef-codin/portl)'s job: this app sends the browser to portl's
+pages and trades the session cookie for an access token. portl only answers the web origin it was given, so to sign
+in locally, run portl with `TOPR_WEB_ORIGIN=http://localhost:8000` and `TOPR_URL` pointing at a local
+[topr](https://github.com/Youssef-codin/topr), and set `VITE_API_URL=http://localhost:3000/pay`.
+
+## Deploying
+
+A Cloudflare Pages project that topr's Terraform creates, at `topr.portl.software`. `bun run deploy` builds with the
+values in `.env` and uploads `dist/`.
 
 ---
 
@@ -29,6 +40,8 @@ Visit `http://localhost:8000`
 | ---------------- | ----------------------------- |
 | `bun run dev`    | Start dev server on port 8000 |
 | `bun run build`  | Production build              |
+| `bun run test`   | Unit tests                    |
+| `bun run deploy` | Build and upload to Pages     |
 | `bun run lint`   | Lint with Biome               |
 | `bun run format` | Format with Biome             |
 
@@ -42,8 +55,8 @@ Visit `http://localhost:8000`
 | **Build**         | Vite 8 + Bun                 |
 | **Routing**       | TanStack Router (file-based) |
 | **Data Fetching** | TanStack Query v5            |
-| **State**         | Zustand + persist            |
-| **Forms**         | React Hook Form + Zod        |
+| **State**         | Zustand            |
+| **Forms**         | TanStack Form + Zod        |
 | **Styling**       | Tailwind v4 + shadcn/ui      |
 | **Payments**      | Stripe                       |
 

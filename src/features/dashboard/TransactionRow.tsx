@@ -23,15 +23,9 @@ export function TransactionRow({ item }: { item: ActivityItem }) {
         )
       }
       amount={`${incoming ? '+' : '-'} ${formatCurrency(Math.abs(item.amountInPiastres))}`}
-      incoming={incoming && item.status !== 'failed'}
-      failed={item.status === 'failed'}
-      badge={
-        item.status === 'pending' ? (
-          <StatusPill tone="warning">Pending</StatusPill>
-        ) : item.status === 'failed' ? (
-          <StatusPill tone="negative">Failed</StatusPill>
-        ) : null
-      }
+      incoming={incoming && !item.failed}
+      failed={item.failed}
+      badge={item.failed && <StatusPill tone="negative">Failed</StatusPill>}
     />
   );
 }

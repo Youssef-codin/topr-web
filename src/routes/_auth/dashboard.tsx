@@ -9,11 +9,10 @@ import { SendMoneyModal } from '#/features/dashboard/SendMoneyModal';
 import { DepositModal } from '#/features/payments/DepositModal';
 import { ScheduleMoneyModal } from '#/features/payments/ScheduleMoneyModal';
 import { useTransfers } from '#/hooks/use-transfers';
-import { useWallet } from '#/hooks/use-wallet';
+import { useAccount } from '#/hooks/use-account';
 import { computeMonthSummary, transformTransfersToActivity } from '#/lib/dashboard-utils';
 import { getRecentRecipients } from '#/lib/recent-recipients';
-import { useAuthStore } from '#/store/auth-store';
-import type { UserSearchResult } from '#/types';
+import type { Person } from '#/types';
 
 export const Route = createFileRoute('/_auth/dashboard')({
   component: Dashboard,
@@ -21,21 +20,20 @@ export const Route = createFileRoute('/_auth/dashboard')({
 
 function Dashboard() {
   const [sendOpen, setSendOpen] = useState(false);
-  const [sendTo, setSendTo] = useState<UserSearchResult | null>(null);
+  const [sendTo, setSendTo] = useState<Person | null>(null);
   const [depositOpen, setDepositOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const holder = useAuthStore((s) => s.user?.full_name);
-  const { data: wallet } = useWallet();
+  const { data: account } = useAccount();
   const { data: transfers } = useTransfers();
 
-  if (!wallet || !transfers) {
+  if (!account || !transfers) {
     return <ListSkeleton count={5} />;
   }
 
-  const activity = transformTransfersToActivity(transfers);
-  const monthSummary = computeMonthSummary(transfers);
+  const activity = transformTransfersToActivity(transfers, account.id);
+  const monthSummary = computeMonthSummary(transfers, account.id);
 
-  function openSend(person: UserSearchResult | null) {
+  function openSend(person: Person | null) {
     setSendTo(person);
     setSendOpen(true);
   }
@@ -44,8 +42,8 @@ function Dashboard() {
     <div className="space-y-6">
       <h1 className="sr-only">Home</h1>
       <BalanceHero
-        balanceInPiastres={wallet.balance}
-        holder={holder}
+        balanceInPiastres={account.balance}
+        holder={account.username}
         onSend={() => openSend(null)}
         onDeposit={() => setDepositOpen(true)}
         onSchedule={() => setScheduleOpen(true)}
@@ -54,13 +52,13 @@ function Dashboard() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 space-y-6">
           <QuickSend
-            people={getRecentRecipients(transfers)}
+            people={getRecentRecipients(transfers, account.id)}
             onPick={openSend}
             onNew={() => openSend(null)}
           />
           <RecentActivity
             items={activity}
-            totalCount={transfers.length}
+            totalCount={activity.length}
             onSend={() => openSend(null)}
           />
         </div>
@@ -72,13 +70,13 @@ function Dashboard() {
       <SendMoneyModal
         isOpen={sendOpen}
         onClose={() => setSendOpen(false)}
-        balanceInPiastres={wallet.balance}
+        balanceInPiastres={account.balance}
         initialRecipient={sendTo}
       />
       <ScheduleMoneyModal
         isOpen={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
-        balanceInPiastres={wallet.balance}
+        balanceInPiastres={account.balance}
       />
       <DepositModal isOpen={depositOpen} onClose={() => setDepositOpen(false)} />
     </div>

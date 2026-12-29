@@ -1,41 +1,42 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { transferApi } from '#/api/client';
+import { InsufficientFundsError } from '#/api/errors';
 import { queryKeys } from '#/lib/query-keys';
+import { createRequestIds } from '#/lib/request-ids';
+import type { NewTransfer } from '#/types';
 
 export function useTransfers() {
-  return useQuery({
-    queryKey: queryKeys.transfers.list(),
-    queryFn: async () => {
-      const response = await transferApi.getTransfers();
-      return response.transfers;
-    },
-  });
+  return useQuery({ queryKey: queryKeys.transfers, queryFn: transferApi.list });
 }
 
-export function useTransfer(id: string) {
-  return useQuery({
-    queryKey: queryKeys.transfers.detail(id),
-    queryFn: async () => {
-      const response = await transferApi.getTransfer(id);
-      return response.transfer;
-    },
-    enabled: !!id,
-  });
-}
-
+/** Sends a transfer now, or stores it for later if it has `scheduled_at`. */
 export function useSendMoney() {
+  const queryClient = useQueryClient();
+  const [requestIds] = useState(createRequestIds);
+
+  return useMutation({
+    mutationFn: async (transfer: NewTransfer) => {
+      const id = requestIds.idFor(transfer);
+      const result = await transferApi.create(id, transfer);
+      // Its outcome is stored, and asking again under this id would only repeat it.
+      requestIds.finish();
+      if (result.status === 'failed') throw new InsufficientFundsError();
+      return result;
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.transfers });
+      queryClient.invalidateQueries({ queryKey: queryKeys.account });
+    },
+  });
+}
+
+export function useCancelScheduled() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: {
-      to_wallet_id: string;
-      amount_in_piastres: number;
-      note?: string;
-      scheduled_at?: string;
-    }) => transferApi.sendMoney(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.transfers.list() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.wallet.all });
-    },
+    mutationFn: transferApi.cancel,
+    // Also after an error: the transfer may have just been sent.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.transfers }),
   });
 }

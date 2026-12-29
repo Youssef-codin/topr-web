@@ -1,10 +1,10 @@
 import { Plus } from 'lucide-react';
 import { UserAvatar } from '#/components/UserAvatar';
-import type { UserSearchResult } from '#/types';
+import type { Person } from '#/types';
 
 interface QuickSendProps {
-  people: UserSearchResult[];
-  onPick: (person: UserSearchResult) => void;
+  people: Person[];
+  onPick: (person: Person) => void;
   onNew: () => void;
 }
 
@@ -29,8 +29,8 @@ export function QuickSend({ people, onPick, onNew }: QuickSendProps) {
             onClick={() => onPick(person)}
             className={itemClass}
           >
-            <UserAvatar name={person.full_name} className="size-16 bg-background text-lg" />
-            <span className="w-full truncate">{person.full_name.split(' ')[0]}</span>
+            <UserAvatar name={person.username} className="size-16 bg-background text-lg" />
+            <span className="w-full truncate">{person.username}</span>
           </button>
         ))}
       </div>

@@ -8,12 +8,12 @@
   "scripts": {
     "dev": "vite dev --port 8000",
     "build": "vite build",
-    "preview": "bun run build && wrangler dev",
+    "preview": "bun run build && wrangler pages dev",
     "test": "vitest run",
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",
     "format": "biome format . --write",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && wrangler pages deploy --branch main"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.9",

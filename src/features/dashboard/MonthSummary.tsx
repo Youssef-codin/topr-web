@@ -6,7 +6,7 @@ interface MonthSummaryProps {
 }
 
 export function MonthSummary({ summary }: MonthSummaryProps) {
-  const sent = Math.abs(summary.totalSentInPiastres);
+  const sent = summary.totalSentInPiastres;
   const received = summary.totalReceivedInPiastres;
   const max = Math.max(sent, received, 1);
   const rows = [

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { SendMoneyModal } from '#/features/dashboard/SendMoneyModal';
-import { useWallet } from '#/hooks/use-wallet';
+import { useAccount } from '#/hooks/use-account';
 import { DepositModal } from './DepositModal';
 import { WalletTab } from './WalletTab';
 import { TransfersTab } from './TransfersTab';
@@ -26,7 +26,7 @@ export function PaymentsPage({ activeTab = 'wallet' }: PaymentsPageProps) {
   const [depositOpen, setDepositOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
-  const { data: wallet } = useWallet();
+  const { data: account } = useAccount();
 
   const handleTabClick = (tab: TabId) => {
     const target = TABS.find((t) => t.id === tab);
@@ -77,12 +77,12 @@ export function PaymentsPage({ activeTab = 'wallet' }: PaymentsPageProps) {
       <SendMoneyModal
         isOpen={sendOpen}
         onClose={() => setSendOpen(false)}
-        balanceInPiastres={wallet?.balance ?? 0}
+        balanceInPiastres={account?.balance ?? 0}
       />
       <ScheduleMoneyModal
         isOpen={scheduleOpen}
         onClose={() => setScheduleOpen(false)}
-        balanceInPiastres={wallet?.balance ?? 0}
+        balanceInPiastres={account?.balance ?? 0}
       />
     </div>
   );

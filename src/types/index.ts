@@ -1,92 +1,52 @@
-export interface User {
+/** Amounts are whole piastres. */
+export interface Account {
   id: string;
-  email: string;
-  full_name: string;
-}
-
-export interface Wallet {
-  id: string;
-  user_id: string;
+  username: string;
   balance: number;
   created_at: string;
 }
 
-export interface TransferUser {
+/** Someone on Topr who can be paid. `id` is their account id. */
+export interface Person {
   id: string;
-  full_name: string;
+  username: string;
 }
 
 export interface Transfer {
   id: string;
-  from_wallet_id: string;
-  from_user: TransferUser;
-  to_wallet_id: string;
-  to_user: TransferUser;
-  amount_in_piastres: number;
-  direction: 'debit' | 'credit';
-  status: 'completed' | 'pending' | 'failed';
+  from_account: string;
+  from_username: string;
+  to_account: string;
+  to_username: string;
+  amount: number;
+  note: string | null;
+  status: 'pending' | 'completed' | 'failed' | 'cancelled';
+  /** Null for a transfer that was sent right away. */
+  scheduled_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NewTransfer {
+  to: string;
+  amount: number;
   note?: string;
-  created_at: string;
+  scheduled_at?: string;
 }
 
-export interface TransferListResponse {
-  from_wallet_id: string;
-  transfers: Transfer[];
-}
-
-export interface TransferDetailResponse {
-  transfer: Transfer;
-}
-
-export interface ScheduledTransfer {
-  id: string;
-  transfer_id: string;
-  scheduled_at: string;
-  executed_at: string | null;
-  deleted_at: string | null;
-  created_at: string;
-}
-
-export interface Payment {
+export interface Topup {
   id: string;
   amount: number;
-  type: 'credit' | 'debit';
-  direction: 'incoming' | 'outgoing';
-  status: 'completed' | 'pending' | 'failed';
-  description: string;
+  status: 'pending' | 'processing' | 'succeeded' | 'canceled' | 'expired';
   created_at: string;
 }
 
-export interface ScheduledTransferListResponse {
-  scheduled_transfers: ScheduledTransfer[];
+export interface CreatedTopup extends Topup {
+  /** Missing once the top-up can no longer be paid. */
+  client_secret?: string;
 }
 
-export interface AuthResponse {
-  email: string;
-  full_name: string;
-  jwt_token: string;
-  refresh_token: string;
-}
-
-export interface RefreshResponse {
-  jwt_token: string;
-  refresh_token: string;
-}
-
-export interface TopUpResponse {
-  client_secret: string;
-  amount: number;
-  currency: string;
-}
-
-export interface UserSearchResult {
-  id: string;
-  wallet_id?: string;
-  full_name: string;
-}
-
-export interface ApiError {
-  error: string;
-  message: string;
-  status_code: number;
+export interface Page<T> {
+  items: T[];
+  next_cursor: string | null;
 }

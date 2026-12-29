@@ -10,31 +10,32 @@ import { TabLayout } from '#/components/TabLayout';
 import { StatusPill } from '#/components/StatusPill';
 import { UserAvatar } from '#/components/UserAvatar';
 import { Button } from '#/components/ui/button';
+import { useAccount } from '#/hooks/use-account';
 import { useTransfers } from '#/hooks/use-transfers';
 import { formatCurrency } from '#/lib/formatters';
+import { counterparty, isIncoming, pastTransfers, ranAt } from '#/lib/transfers';
 import { formatTime } from '#/lib/time';
 
 interface TransfersTabProps {
   onNewTransfer: () => void;
 }
 
-const STATUS_TONE = { completed: 'positive', pending: 'warning', failed: 'negative' } as const;
-
 const PAGE_SIZE = 10;
 
 export function TransfersTab({ onNewTransfer }: TransfersTabProps) {
   const [page, setPage] = useState(1);
-  const { data: transfers = [], isLoading } = useTransfers();
+  const { data: account } = useAccount();
+  const accountId = account?.id ?? '';
+  const { data = [], isLoading } = useTransfers();
+  const transfers = pastTransfers(data, accountId);
 
   const totalSent = transfers
-    .filter((t) => t.direction === 'debit' && t.status === 'completed')
-    .reduce((s, t) => s + t.amount_in_piastres, 0);
+    .filter((t) => !isIncoming(t, accountId) && t.status === 'completed')
+    .reduce((s, t) => s + t.amount, 0);
 
   const totalPages = Math.ceil(transfers.length / PAGE_SIZE);
   const startIndex = (page - 1) * PAGE_SIZE;
-  const paginatedTransfers = [...transfers]
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(startIndex, startIndex + PAGE_SIZE);
+  const paginatedTransfers = transfers.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
     <TabLayout
@@ -69,25 +70,20 @@ export function TransfersTab({ onNewTransfer }: TransfersTabProps) {
         <>
           <DayGroups
             items={paginatedTransfers}
-            getDate={(t) => t.created_at}
+            getDate={ranAt}
             renderItem={(t) => {
-              const isDebit = t.direction === 'debit';
-              const name = isDebit ? t.to_user.full_name : t.from_user.full_name;
-              const walletRef = (isDebit ? t.to_wallet_id : t.from_wallet_id).slice(0, 8);
+              const incoming = isIncoming(t, accountId);
+              const person = counterparty(t, accountId);
               return (
                 <MoneyRow
                   key={t.id}
-                  leading={<UserAvatar name={name} />}
-                  title={name}
-                  subtitle={`${formatTime(t.created_at)} · ••••${walletRef}`}
-                  amount={`${isDebit ? '-' : '+'} ${formatCurrency(t.amount_in_piastres)}`}
-                  incoming={!isDebit && t.status !== 'failed'}
+                  leading={<UserAvatar name={person.username} />}
+                  title={person.username}
+                  subtitle={`${formatTime(ranAt(t))} · ••••${person.id.slice(-8)}`}
+                  amount={`${incoming ? '+' : '-'} ${formatCurrency(t.amount)}`}
+                  incoming={incoming}
                   failed={t.status === 'failed'}
-                  badge={
-                    t.status !== 'completed' && (
-                      <StatusPill tone={STATUS_TONE[t.status]}>{t.status}</StatusPill>
-                    )
-                  }
+                  badge={t.status === 'failed' && <StatusPill tone="negative">Failed</StatusPill>}
                 />
               );
             }}
