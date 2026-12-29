@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DetailList } from '#/components/DetailList';
 import { Button } from '#/components/ui/button';
 import { cn } from '#/lib/utils';
-import { calcFee, fmtEGP } from './fees';
+import { fmtEGP } from './format';
 
 const PRESETS = [100, 500, 1000, 2000, 5000] as const;
 
@@ -11,14 +11,19 @@ interface AmountStepProps {
   onAmountChange: (egp: number) => void;
   onContinue: () => void;
   isLoading: boolean;
+  error: string | null;
 }
 
-export function AmountStep({ amountEGP, onAmountChange, onContinue, isLoading }: AmountStepProps) {
+export function AmountStep({
+  amountEGP,
+  onAmountChange,
+  onContinue,
+  isLoading,
+  error,
+}: AmountStepProps) {
   const [customInput, setCustomInput] = useState('');
 
   const displayAmount = customInput ? parseFloat(customInput) || 0 : amountEGP;
-  const fee = calcFee(displayAmount);
-  const total = displayAmount + fee;
   const canContinue = displayAmount >= 10 && !isLoading;
 
   function handlePreset(preset: number) {
@@ -71,11 +76,16 @@ export function AmountStep({ amountEGP, onAmountChange, onContinue, isLoading }:
 
       <DetailList
         rows={[
-          { label: 'Added to wallet', value: fmtEGP(displayAmount) },
-          { label: 'Stripe fee (2.9% + EGP 9)', value: fmtEGP(fee) },
-          { label: 'Total charged', value: fmtEGP(total) },
+          { label: 'Fee', value: 'Free' },
+          { label: 'Total charged', value: fmtEGP(displayAmount) },
         ]}
       />
+
+      {error && (
+        <p role="alert" className="text-center text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       <Button type="button" size="lg" onClick={onContinue} disabled={!canContinue}>
         {isLoading ? 'Requesting session…' : 'Continue'}

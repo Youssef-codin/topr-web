@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useOnlineStatus } from '#/hooks/use-online-status';
 import { Elements, useStripe, useElements, CardNumberElement } from '@stripe/react-stripe-js';
-import { useQueryClient } from '@tanstack/react-query';
 import { FlowDialog } from '#/components/FlowDialog';
-import { useTopUp, useWallet } from '#/hooks/use-wallet';
-import { queryKeys } from '#/lib/query-keys';
+import { errorMessage } from '#/api/errors';
+import { useCreateTopup, useTopupCredited } from '#/hooks/use-topups';
 import { getStripePromise } from '#/lib/stripe';
 import { AmountStep } from './steps/AmountStep';
 import { CardStep } from './steps/CardStep';
@@ -23,7 +22,6 @@ interface DepositModalProps {
 function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
   const stripe = useStripe();
   const elements = useElements();
-  const queryClient = useQueryClient();
 
   const [step, setStep] = useState<Step>(1);
   const [amountEGP, setAmountEGP] = useState(500);
@@ -31,9 +29,9 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
 
-  const topUp = useTopUp();
+  const topUp = useCreateTopup();
+  const credited = useTopupCredited(step === 4 ? topUp.data?.id : undefined);
   const isOnline = useOnlineStatus();
-  const { data: wallet } = useWallet();
 
   function handleClose() {
     onClose();
@@ -47,13 +45,9 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
     }, 200);
   }
 
-  async function handleContinue() {
-    try {
-      await topUp.mutateAsync(amountEGP * 100);
-    } catch {
-      // Backend error: advance anyway so user reaches the card UI.
-    }
-    setStep(2);
+  function handleContinue() {
+    const piastres = Math.round(amountEGP * 100);
+    topUp.mutate(piastres, { onSuccess: () => setStep(2) });
   }
 
   function handlePay(name: string) {
@@ -82,7 +76,6 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
         setConfirmError(error.message ?? 'Payment failed. Please try again.');
         return;
       }
-      queryClient.invalidateQueries({ queryKey: queryKeys.wallet.all });
       setStep(4);
     } catch {
       setConfirmError('Network error. Please check your connection and try again.');
@@ -91,7 +84,9 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
     }
   }
 
-  const newBalanceEGP = (wallet?.balance ?? 0) / 100 + (step === 4 ? amountEGP : 0);
+  const topUpError = topUp.error
+    ? errorMessage(topUp.error, "We couldn't start the payment. Please try again.")
+    : null;
 
   return (
     <FlowDialog
@@ -108,6 +103,7 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
           onAmountChange={setAmountEGP}
           onContinue={handleContinue}
           isLoading={topUp.isPending || !isOnline}
+          error={topUpError}
         />
       )}
 
@@ -128,7 +124,7 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
       </div>
 
       {step === 4 && (
-        <SuccessStep amountEGP={amountEGP} newBalanceEGP={newBalanceEGP} onClose={handleClose} />
+        <SuccessStep amountEGP={amountEGP} credited={credited} onClose={handleClose} />
       )}
     </FlowDialog>
   );

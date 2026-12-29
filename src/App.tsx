@@ -1,17 +1,15 @@
-import { useState, useLayoutEffect, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { setupGlobalErrorHandlers } from './lib/global-error-handler';
-import api from './api/axios';
-import { decodeJwt } from 'jose';
+import { refreshSession } from './api/portl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
 import { LoadingSpinner } from './components/LoadingSpinner';
-import { useAuthStore } from './store/auth-store';
 import { Toaster } from './components/ui/sonner';
 import { ServiceDownNotice } from './components/ServiceDownNotice';
 
-// Flip to false once the AWS backend is back up.
-const BACKEND_DOWN = true;
+// Flip to true to replace the whole app with a notice while the backend is off.
+const BACKEND_DOWN = false;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,23 +45,8 @@ function LiveApp() {
 
   useEffect(() => setupGlobalErrorHandlers(), []);
 
-  useLayoutEffect(() => {
-    api
-      .post('/auth/refresh', {}, { withCredentials: true })
-      .then((res) => {
-        const { jwt_token } = res.data;
-        const id = decodeJwt(jwt_token).sub as string;
-        const existing = useAuthStore.getState().user;
-        useAuthStore.getState().login(jwt_token, {
-          id,
-          email: existing?.email ?? '',
-          full_name: existing?.full_name ?? '',
-        });
-      })
-      .catch(() => {
-        // No valid session, router will redirect to login
-      })
-      .finally(() => setReady(true));
+  useEffect(() => {
+    refreshSession().then(() => setReady(true));
   }, []);
 
   if (!ready) return <LoadingSpinner />;

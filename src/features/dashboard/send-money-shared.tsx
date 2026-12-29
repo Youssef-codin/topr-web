@@ -4,9 +4,9 @@ import { Search, X } from 'lucide-react';
 import { UserAvatar } from '#/components/UserAvatar';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
-import { useUserSearch } from '#/hooks/use-user';
+import { useAccountSearch } from '#/hooks/use-account';
 import { cn } from '#/lib/utils';
-import type { UserSearchResult } from '#/types';
+import type { Person } from '#/types';
 
 export const CATS = [
   { id: 'subscription', label: 'Subscription' },
@@ -28,18 +28,12 @@ const chipClass = (active: boolean) =>
     active ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-border'
   );
 
-export function RecipientChip({
-  recipient,
-  onClear,
-}: {
-  recipient: UserSearchResult;
-  onClear?: () => void;
-}) {
+export function RecipientChip({ recipient, onClear }: { recipient: Person; onClear?: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3">
-      <UserAvatar name={recipient.full_name} />
+      <UserAvatar name={recipient.username} />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{recipient.full_name}</p>
+        <p className="truncate font-medium">{recipient.username}</p>
         <p className="text-sm text-muted-foreground">On Topr</p>
       </div>
       {onClear && (
@@ -59,11 +53,11 @@ export function RecipientStep({
   animClass,
   recentRecipients,
 }: {
-  selectedRecipient: UserSearchResult | null;
-  onSelect: (r: UserSearchResult) => void;
+  selectedRecipient: Person | null;
+  onSelect: (r: Person) => void;
   onClear: () => void;
   animClass: string;
-  recentRecipients: UserSearchResult[];
+  recentRecipients: Person[];
 }) {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -73,7 +67,7 @@ export function RecipientStep({
     return () => clearTimeout(t);
   }, [query]);
 
-  const { data: results = [] } = useUserSearch(debouncedQuery);
+  const { data: results = [] } = useAccountSearch(debouncedQuery);
 
   if (selectedRecipient) {
     return (
@@ -91,7 +85,7 @@ export function RecipientStep({
   }
 
   const searching = debouncedQuery.length >= 2;
-  const users = searching ? (Array.isArray(results) ? results : []) : recentRecipients;
+  const users = searching ? results : recentRecipients;
 
   return (
     <div className={animClass}>
@@ -100,7 +94,7 @@ export function RecipientStep({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search by name or email"
+          placeholder="Search by username"
           aria-label="Search recipients"
           className="rounded-full pl-11"
         />
@@ -112,7 +106,9 @@ export function RecipientStep({
         )}
         {users.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
-            {searching ? 'No one found by that name.' : 'Type at least two letters to search.'}
+            {searching
+              ? 'No one found by that username.'
+              : 'Type at least two characters to search.'}
           </p>
         ) : (
           <ul>
@@ -123,8 +119,8 @@ export function RecipientStep({
                   onClick={() => onSelect(user)}
                   className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-secondary"
                 >
-                  <UserAvatar name={user.full_name} />
-                  <span className="truncate font-medium">{user.full_name}</span>
+                  <UserAvatar name={user.username} />
+                  <span className="truncate font-medium">{user.username}</span>
                 </button>
               </li>
             ))}
@@ -143,7 +139,7 @@ export function AmountStep({
   categoryField,
   animClass,
 }: {
-  recipient: UserSearchResult;
+  recipient: Person;
   onClearRecipient: () => void;
   balanceInPiastres: number;
   amountField: { value: string; onChange: (v: string) => void; onBlur: () => void; name: string };

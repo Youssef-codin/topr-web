@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { ToprCard } from '#/components/ToprCard';
 import { ToprLogo } from '#/components/ToprLogo';
 
-/** Split screen for sign in and sign up: form on the left, card art on wide screens. */
+/** Split screen for opening an account: form on the left, card art on wide screens. */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh bg-background lg:grid-cols-2">

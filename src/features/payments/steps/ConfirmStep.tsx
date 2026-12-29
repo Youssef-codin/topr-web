@@ -1,6 +1,6 @@
 import { DetailList } from '#/components/DetailList';
 import { Button } from '#/components/ui/button';
-import { calcFee, fmtEGP } from './fees';
+import { fmtEGP } from './format';
 
 interface ConfirmStepProps {
   amountEGP: number;
@@ -10,9 +10,6 @@ interface ConfirmStepProps {
 }
 
 export function ConfirmStep({ amountEGP, onConfirm, isLoading, error }: ConfirmStepProps) {
-  const fee = calcFee(amountEGP);
-  const total = amountEGP + fee;
-
   return (
     <div className="flex flex-col gap-5">
       <p className="text-center text-5xl font-bold tracking-[-0.04em] tabular-nums">
@@ -21,15 +18,14 @@ export function ConfirmStep({ amountEGP, onConfirm, isLoading, error }: ConfirmS
 
       <DetailList
         rows={[
-          { label: 'Added to wallet', value: fmtEGP(amountEGP) },
-          { label: 'Stripe fee', value: fmtEGP(fee) },
-          { label: 'Total charged', value: fmtEGP(total) },
+          { label: 'Fee', value: 'Free' },
+          { label: 'Total charged', value: fmtEGP(amountEGP) },
         ]}
       />
 
       <p className="text-center text-xs text-muted-foreground">
-        By confirming, you authorise Topr to charge your card {fmtEGP(total)} via Stripe. This can't
-        be undone.
+        By confirming, you authorise Topr to charge your card {fmtEGP(amountEGP)} via Stripe. This
+        can't be undone.
       </p>
 
       {error && (

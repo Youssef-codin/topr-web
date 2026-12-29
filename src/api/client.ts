@@ -1,79 +1,59 @@
+import type { Account, CreatedTopup, NewTransfer, Page, Person, Topup, Transfer } from '#/types';
 import api from './axios';
-import type {
-  AuthResponse,
-  RefreshResponse,
-  User,
-  Wallet,
-  TopUpResponse,
-  Transfer,
-  TransferListResponse,
-  TransferDetailResponse,
-  ScheduledTransferListResponse,
-  UserSearchResult,
-  Payment,
-} from '#/types';
 
-export const client = {
-  get: <T>(url: string, config?: Record<string, unknown>) =>
-    api.get<T>(url, config).then((res) => res.data),
+const MAX_PAGE_SIZE = 100;
 
-  post: <T>(url: string, data?: unknown, config?: Record<string, unknown>) =>
-    api.post<T>(url, data, config).then((res) => res.data),
+async function get<T>(path: string, params?: Record<string, string | number>): Promise<T> {
+  const response = await api.get<T>(path, { params });
+  return response.data;
+}
 
-  patch: <T>(url: string, data?: unknown, config?: Record<string, unknown>) =>
-    api.patch<T>(url, data, config).then((res) => res.data),
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const response = await api.post<T>(path, body);
+  return response.data;
+}
 
-  delete: <T>(url: string, config?: Record<string, unknown>) =>
-    api.delete<T>(url, config).then((res) => res.data),
+/** Every item of a paged list, newest first. The totals on screen need all of them. */
+async function getAll<T>(path: string): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  do {
+    const params: Record<string, string | number> = { limit: MAX_PAGE_SIZE };
+    if (cursor) params.cursor = cursor;
+    const page: Page<T> = await get<Page<T>>(path, params);
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return items;
+}
+
+export const accountApi = {
+  me: () => get<Account>('/accounts/me'),
+
+  open: (username: string) => post<Account>('/accounts', { username }),
+
+  search: async (username: string) => {
+    const page = await get<Page<Person>>('/accounts', { username });
+    return page.items;
+  },
 };
 
-export const authApi = {
-  login: (email: string, password: string) =>
-    client.post<AuthResponse>('/auth/login', { email, password }),
-
-  register: (data: { email: string; password: string; full_name: string }) =>
-    client.post<AuthResponse>('/auth/register', data),
-
-  refresh: (refreshToken: string) =>
-    client.post<RefreshResponse>('/auth/refresh', { refresh_token: refreshToken }),
-
-  logout: () => client.post<void>('/users/logout'),
-
-  test: () => client.get<User>('/users/test'),
-};
-
-export const walletApi = {
-  getWalletByUserId: (userId: string) => client.get<Wallet>(`/wallet/${userId}`),
-
-  topUp: (amount: number) =>
-    client.patch<TopUpResponse>('/wallet/', { amount_in_piastres: amount }),
-
-  getPayments: () => client.get<Payment[]>('/wallet/payments'),
-};
-
+/** Sending the same id again returns the stored result instead of moving money twice. */
 export const transferApi = {
-  getTransfers: () => client.get<TransferListResponse>('/transfers/'),
+  list: () => getAll<Transfer>('/transfers'),
 
-  getTransfer: (id: string) => client.get<TransferDetailResponse>(`/transfers/${id}`),
+  create: (id: string, transfer: NewTransfer) => post<Transfer>('/transfers', { id, ...transfer }),
 
-  sendMoney: (data: {
-    to_wallet_id: string;
-    amount_in_piastres: number;
-    note?: string;
-    scheduled_at?: string;
-  }) => client.post<Transfer>('/transfers/', data),
+  cancel: async (id: string) => {
+    const response = await api.delete<Transfer>(`/transfers/${id}`);
+    return response.data;
+  },
 };
 
-export const scheduledApi = {
-  getScheduled: () => client.get<ScheduledTransferListResponse>('/transfers/scheduled/'),
+export const topupApi = {
+  list: () => getAll<Topup>('/topups'),
 
-  cancelScheduled: (id: string) =>
-    client.delete<{ cancelled_id: string }>(`/transfers/scheduled/${id}`),
-};
+  get: (id: string) => get<Topup>(`/topups/${id}`),
 
-export const userApi = {
-  search: (name: string) =>
-    client
-      .get<{ Users: UserSearchResult[] }>('/users', { params: { name } })
-      .then((res) => res.Users ?? []),
+  create: (id: string, amount: number) => post<CreatedTopup>('/topups', { id, amount }),
 };

@@ -1,10 +1,10 @@
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
+import { Link, createFileRoute } from '@tanstack/react-router';
 import { ShieldCheck } from 'lucide-react';
+import { signInUrl, signUpUrl } from '#/api/portl';
 import { ToprCard } from '#/components/ToprCard';
 import { ToprLogo } from '#/components/ToprLogo';
 import { UserAvatar } from '#/components/UserAvatar';
 import { Button } from '#/components/ui/button';
-import { useLogin } from '#/hooks/use-auth';
 import { useAuthStore } from '#/store/auth-store';
 
 export const Route = createFileRoute('/_public/_index')({
@@ -32,7 +32,7 @@ function LandingPage() {
 }
 
 function NavBar() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthenticated = useAuthStore((s) => s.status === 'signed-in');
 
   return (
     <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md">
@@ -48,10 +48,10 @@ function NavBar() {
           ) : (
             <>
               <Button asChild size="sm" variant="ghost">
-                <Link to="/login">Sign in</Link>
+                <a href={signInUrl()}>Sign in</a>
               </Button>
               <Button asChild size="sm">
-                <Link to="/register">Get started</Link>
+                <a href={signUpUrl()}>Get started</a>
               </Button>
             </>
           )}
@@ -61,46 +61,12 @@ function NavBar() {
   );
 }
 
-function DemoLoginButton() {
-  const login = useLogin();
-  const navigate = useNavigate();
-
-  async function handleClick() {
-    try {
-      await login.mutateAsync({ email: 'rich@gmail.com', password: 'password' });
-      navigate({ to: '/dashboard' });
-    } catch {
-      // Error is shown from mutation state.
-    }
-  }
-
-  return (
-    <div className="flex flex-col items-center gap-1">
-      <Button
-        type="button"
-        size="lg"
-        variant="outline"
-        onClick={handleClick}
-        disabled={login.isPending}
-      >
-        {login.isPending ? 'Signing in…' : 'Try the demo'}
-      </Button>
-      {login.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          The demo is unavailable right now.
-        </p>
-      )}
-    </div>
-  );
-}
-
 function Actions() {
   return (
     <div className="flex flex-wrap items-start justify-center gap-3">
       <Button asChild size="lg" variant="brand">
-        <Link to="/register">Get started</Link>
+        <a href={signUpUrl()}>Get started</a>
       </Button>
-      <DemoLoginButton />
     </div>
   );
 }
@@ -174,7 +140,7 @@ function CardSection() {
             Top up with the card you have.
           </h2>
           <p className="mt-4 text-lg text-white/70">
-            Visa, Mastercard or Amex through Stripe. The 2.9% + EGP 9 fee is shown before you pay.
+            Visa, Mastercard or Amex through Stripe. What you pay is what lands in your wallet.
           </p>
           <p className="mt-5 flex items-start gap-2 text-sm font-medium">
             <ShieldCheck className="size-5 shrink-0 text-white" />
@@ -189,7 +155,7 @@ function CardSection() {
 const STEPS = [
   {
     title: 'Open your account in a minute',
-    body: 'A name, an email and a password. No branch visit and no paperwork.',
+    body: 'A name, an email, a password and a username. No branch visit and no paperwork.',
   },
   {
     title: 'Add money',
@@ -197,7 +163,7 @@ const STEPS = [
   },
   {
     title: 'Send it, or schedule it',
-    body: 'Find anyone on Topr by name. Send instantly, or pick a date and time and let it go on its own.',
+    body: 'Find anyone on Topr by username. Send instantly, or pick a date and time and let it go on its own.',
   },
 ];
 

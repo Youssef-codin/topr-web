@@ -11,8 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AuthRouteImport } from './routes/_auth'
-import { Route as PublicRegisterRouteImport } from './routes/_public/register'
-import { Route as PublicLoginRouteImport } from './routes/_public/login'
 import { Route as PublicIndexRouteImport } from './routes/_public/_index'
 import { Route as AuthTransfersRouteImport } from './routes/_auth/transfers'
 import { Route as AuthScheduledRouteImport } from './routes/_auth/scheduled'
@@ -30,16 +28,6 @@ const PublicRoute = PublicRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
-} as any)
-const PublicRegisterRoute = PublicRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => PublicRoute,
-} as any)
-const PublicLoginRoute = PublicLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => PublicRoute,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/_index',
@@ -92,8 +80,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthProfileRoute
   '/scheduled': typeof AuthScheduledRoute
   '/transfers': typeof AuthTransfersRouteWithChildren
-  '/login': typeof PublicLoginRoute
-  '/register': typeof PublicRegisterRoute
   '/payments/scheduled': typeof AuthPaymentsScheduledRoute
   '/payments/transfers': typeof AuthPaymentsTransfersRoute
   '/transfers/$transferId': typeof AuthTransfersTransferIdRoute
@@ -105,8 +91,6 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthProfileRoute
   '/scheduled': typeof AuthScheduledRoute
   '/transfers': typeof AuthTransfersRouteWithChildren
-  '/login': typeof PublicLoginRoute
-  '/register': typeof PublicRegisterRoute
   '/payments/scheduled': typeof AuthPaymentsScheduledRoute
   '/payments/transfers': typeof AuthPaymentsTransfersRoute
   '/transfers/$transferId': typeof AuthTransfersTransferIdRoute
@@ -121,8 +105,6 @@ export interface FileRoutesById {
   '/_auth/scheduled': typeof AuthScheduledRoute
   '/_auth/transfers': typeof AuthTransfersRouteWithChildren
   '/_public/_index': typeof PublicIndexRoute
-  '/_public/login': typeof PublicLoginRoute
-  '/_public/register': typeof PublicRegisterRoute
   '/_auth/payments/scheduled': typeof AuthPaymentsScheduledRoute
   '/_auth/payments/transfers': typeof AuthPaymentsTransfersRoute
   '/_auth/transfers/$transferId': typeof AuthTransfersTransferIdRoute
@@ -136,8 +118,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/scheduled'
     | '/transfers'
-    | '/login'
-    | '/register'
     | '/payments/scheduled'
     | '/payments/transfers'
     | '/transfers/$transferId'
@@ -149,8 +129,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/scheduled'
     | '/transfers'
-    | '/login'
-    | '/register'
     | '/payments/scheduled'
     | '/payments/transfers'
     | '/transfers/$transferId'
@@ -164,8 +142,6 @@ export interface FileRouteTypes {
     | '/_auth/scheduled'
     | '/_auth/transfers'
     | '/_public/_index'
-    | '/_public/login'
-    | '/_public/register'
     | '/_auth/payments/scheduled'
     | '/_auth/payments/transfers'
     | '/_auth/transfers/$transferId'
@@ -192,20 +168,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_public/register': {
-      id: '/_public/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof PublicRegisterRouteImport
-      parentRoute: typeof PublicRoute
-    }
-    '/_public/login': {
-      id: '/_public/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof PublicLoginRouteImport
-      parentRoute: typeof PublicRoute
     }
     '/_public/_index': {
       id: '/_public/_index'
@@ -309,14 +271,10 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface PublicRouteChildren {
   PublicIndexRoute: typeof PublicIndexRoute
-  PublicLoginRoute: typeof PublicLoginRoute
-  PublicRegisterRoute: typeof PublicRegisterRoute
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
   PublicIndexRoute: PublicIndexRoute,
-  PublicLoginRoute: PublicLoginRoute,
-  PublicRegisterRoute: PublicRegisterRoute,
 }
 
 const PublicRouteWithChildren =

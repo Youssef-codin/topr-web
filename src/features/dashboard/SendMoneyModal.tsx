@@ -5,10 +5,11 @@ import { DetailList } from '#/components/DetailList';
 import { FlowDialog } from '#/components/FlowDialog';
 import { Button } from '#/components/ui/button';
 import { useSendMoney, useTransfers } from '#/hooks/use-transfers';
-import { walletApi } from '#/api/client';
+import { errorMessage } from '#/api/errors';
+import { useAccount } from '#/hooks/use-account';
 import { useOnlineStatus } from '#/hooks/use-online-status';
 import { getRecentRecipients } from '#/lib/recent-recipients';
-import type { UserSearchResult } from '#/types';
+import type { Person } from '#/types';
 import { RecipientStep, AmountStep, CATS, fmtAmount } from './send-money-shared';
 
 function ConfirmStep({
@@ -18,7 +19,7 @@ function ConfirmStep({
   category,
   animClass,
 }: {
-  recipient: UserSearchResult;
+  recipient: Person;
   balanceInPiastres: number;
   amount: string;
   category: string;
@@ -35,7 +36,7 @@ function ConfirmStep({
       </p>
       <DetailList
         rows={[
-          { label: 'To', value: recipient.full_name },
+          { label: 'To', value: recipient.username },
           ...(catLabel ? [{ label: 'Category', value: catLabel }] : []),
           { label: 'Fee', value: 'Free' },
           { label: 'Arrives', value: 'Instantly' },
@@ -57,7 +58,7 @@ export interface SendMoneyModalProps {
   onClose: () => void;
   balanceInPiastres: number;
   /** Skips the search step and starts on the amount for this person. */
-  initialRecipient?: UserSearchResult | null;
+  initialRecipient?: Person | null;
 }
 
 export function SendMoneyModal({
@@ -69,31 +70,38 @@ export function SendMoneyModal({
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
   const [animKey, setAnimKey] = useState(0);
-  const [recipient, setRecipient] = useState<UserSearchResult | null>(null);
+  const [recipient, setRecipient] = useState<Person | null>(null);
   const [txId, setTxId] = useState<string | null>(null);
 
   const sendMoney = useSendMoney();
   const isOnline = useOnlineStatus();
+  const { data: account } = useAccount();
   const { data: transfers = [] } = useTransfers();
-  const recentRecipients = useMemo(() => getRecentRecipients(transfers), [transfers]);
+  const recentRecipients = useMemo(
+    () => getRecentRecipients(transfers, account?.id ?? ''),
+    [transfers, account?.id]
+  );
 
   const form = useForm({
-    defaultValues: { to_wallet_id: '', amount: '', category: '' },
-    onSubmit: async ({ value }) => {
+    defaultValues: { to: '', amount: '', category: '' },
+    onSubmit: ({ value }) => {
       const piastres = Math.round((parseFloat(value.amount) || 0) * 100);
-      const result = await sendMoney.mutateAsync({
-        to_wallet_id: value.to_wallet_id,
-        amount_in_piastres: piastres,
-        note: value.category || undefined,
-      });
-      setTxId(result.id);
+      // `mutate`, not `mutateAsync`: the error is shown from the mutation's state.
+      sendMoney.mutate(
+        {
+          to: value.to,
+          amount: piastres,
+          note: value.category || undefined,
+        },
+        { onSuccess: (transfer) => setTxId(transfer.id) }
+      );
     },
   });
 
   useEffect(() => {
-    if (!isOpen || !initialRecipient?.wallet_id) return;
+    if (!isOpen || !initialRecipient) return;
     setRecipient(initialRecipient);
-    form.setFieldValue('to_wallet_id', initialRecipient.wallet_id);
+    form.setFieldValue('to', initialRecipient.id);
     setStep(2);
   }, [isOpen, initialRecipient, form]);
 
@@ -118,22 +126,20 @@ export function SendMoneyModal({
     setAnimKey((k) => k + 1);
   };
 
-  const handleSelectRecipient = async (r: UserSearchResult) => {
-    setRecipient(r);
-    const walletId = r.wallet_id ?? (await walletApi.getWalletByUserId(r.id)).id;
-    form.setFieldValue('to_wallet_id', walletId);
-    setRecipient({ ...r, wallet_id: walletId });
+  const handleSelectRecipient = (person: Person) => {
+    setRecipient(person);
+    form.setFieldValue('to', person.id);
   };
 
   const handleClearRecipient = () => {
     setRecipient(null);
-    form.setFieldValue('to_wallet_id', '');
+    form.setFieldValue('to', '');
     goTo(1);
   };
 
   const handleClearStep1 = () => {
     setRecipient(null);
-    form.setFieldValue('to_wallet_id', '');
+    form.setFieldValue('to', '');
   };
 
   const balanceEGP = balanceInPiastres / 100;
@@ -156,7 +162,7 @@ export function SendMoneyModal({
     <>
       {sendMoney.isError && (
         <p role="alert" className="mb-3 text-center text-sm text-destructive">
-          The transfer didn't go through. Please try again.
+          {errorMessage(sendMoney.error, "The transfer didn't go through. Please try again.")}
         </p>
       )}
       {step === 1 && (
@@ -224,7 +230,7 @@ export function SendMoneyModal({
           <p className="text-3xl font-bold tracking-tight tabular-nums">
             EGP {fmtAmount(numericAmount)}
           </p>
-          <p className="mt-1 text-muted-foreground">Sent to {recipient?.full_name}</p>
+          <p className="mt-1 text-muted-foreground">Sent to {recipient?.username}</p>
           <p className="mt-4 max-w-full text-xs break-all text-muted-foreground">
             Transaction {txId}
           </p>

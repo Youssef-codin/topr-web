@@ -1,17 +1,16 @@
 import { useState, useMemo } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Clock } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
 import { DetailList } from '#/components/DetailList';
 import { FlowDialog } from '#/components/FlowDialog';
 import { Button } from '#/components/ui/button';
 import { Input } from '#/components/ui/input';
 import { useSendMoney, useTransfers } from '#/hooks/use-transfers';
-import { walletApi } from '#/api/client';
+import { errorMessage } from '#/api/errors';
+import { useAccount } from '#/hooks/use-account';
 import { useOnlineStatus } from '#/hooks/use-online-status';
-import { queryKeys } from '#/lib/query-keys';
 import { getRecentRecipients } from '#/lib/recent-recipients';
-import type { UserSearchResult } from '#/types';
+import type { Person } from '#/types';
 import {
   RecipientStep,
   AmountStep,
@@ -44,7 +43,7 @@ function ScheduleStep({
   timeField,
   animClass,
 }: {
-  recipient: UserSearchResult;
+  recipient: Person;
   dateField: { value: string; onChange: (v: string) => void };
   timeField: { value: string; onChange: (v: string) => void };
   animClass: string;
@@ -87,7 +86,7 @@ function ScheduleConfirmStep({
   time,
   animClass,
 }: {
-  recipient: UserSearchResult;
+  recipient: Person;
   amount: string;
   category: string;
   date: string;
@@ -117,7 +116,7 @@ function ScheduleConfirmStep({
       </p>
       <DetailList
         rows={[
-          { label: 'To', value: recipient.full_name },
+          { label: 'To', value: recipient.username },
           ...(catLabel ? [{ label: 'Category', value: catLabel }] : []),
           { label: 'Sends on', value: firstSend },
           { label: 'Fee', value: 'Free' },
@@ -144,37 +143,41 @@ export function ScheduleMoneyModal({
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
   const [animKey, setAnimKey] = useState(0);
-  const [recipient, setRecipient] = useState<UserSearchResult | null>(null);
+  const [recipient, setRecipient] = useState<Person | null>(null);
   const [scheduled, setScheduled] = useState(false);
 
   const sendMoney = useSendMoney();
   const isOnline = useOnlineStatus();
-  const queryClient = useQueryClient();
+  const { data: account } = useAccount();
   const { data: transfers = [] } = useTransfers();
 
-  const recentRecipients = useMemo(() => getRecentRecipients(transfers), [transfers]);
+  const recentRecipients = useMemo(
+    () => getRecentRecipients(transfers, account?.id ?? ''),
+    [transfers, account?.id]
+  );
 
   const defaultTime = TIME_OPTIONS.find((o) => o.value === '09:00')?.value ?? TIME_OPTIONS[0].value;
 
   const form = useForm({
     defaultValues: {
-      to_wallet_id: '',
+      to: '',
       amount: '',
       category: '',
       date: '',
       time: defaultTime,
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       const piastres = Math.round((parseFloat(value.amount) || 0) * 100);
       const scheduledAt = new Date(`${value.date}T${value.time}:00`).toISOString();
-      await sendMoney.mutateAsync({
-        to_wallet_id: value.to_wallet_id,
-        amount_in_piastres: piastres,
-        scheduled_at: scheduledAt,
-        note: value.category || undefined,
-      });
-      queryClient.invalidateQueries({ queryKey: queryKeys.scheduled.list() });
-      setScheduled(true);
+      sendMoney.mutate(
+        {
+          to: value.to,
+          amount: piastres,
+          scheduled_at: scheduledAt,
+          note: value.category || undefined,
+        },
+        { onSuccess: () => setScheduled(true) }
+      );
     },
   });
 
@@ -199,22 +202,20 @@ export function ScheduleMoneyModal({
     setAnimKey((k) => k + 1);
   };
 
-  const handleSelectRecipient = async (r: UserSearchResult) => {
-    setRecipient(r);
-    const walletId = r.wallet_id ?? (await walletApi.getWalletByUserId(r.id)).id;
-    form.setFieldValue('to_wallet_id', walletId);
-    setRecipient({ ...r, wallet_id: walletId });
+  const handleSelectRecipient = (person: Person) => {
+    setRecipient(person);
+    form.setFieldValue('to', person.id);
   };
 
   const handleClearRecipient = () => {
     setRecipient(null);
-    form.setFieldValue('to_wallet_id', '');
+    form.setFieldValue('to', '');
     goTo(1);
   };
 
   const handleClearStep1 = () => {
     setRecipient(null);
-    form.setFieldValue('to_wallet_id', '');
+    form.setFieldValue('to', '');
   };
 
   const balanceEGP = balanceInPiastres / 100;
@@ -233,17 +234,18 @@ export function ScheduleMoneyModal({
     <>
       {sendMoney.isError && (
         <p role="alert" className="mb-3 text-center text-sm text-destructive">
-          We couldn't schedule that transfer. Please try again.
+          {errorMessage(sendMoney.error, "We couldn't schedule that transfer. Please try again.")}
         </p>
       )}
       <form.Subscribe
         selector={(s) => ({
           amount: s.values.amount,
           date: s.values.date,
+          time: s.values.time,
           isSubmitting: s.isSubmitting,
         })}
       >
-        {({ amount, date, isSubmitting }) => {
+        {({ amount, date, time, isSubmitting }) => {
           if (step === 4) {
             return (
               <Button
@@ -259,7 +261,10 @@ export function ScheduleMoneyModal({
           }
 
           const value = parseFloat(amount) || 0;
-          const canContinue = [!!recipient, value >= 10 && value <= balanceEGP, !!date][step - 1];
+          const isInFuture = new Date(`${date}T${time}:00`).getTime() > Date.now();
+          const canContinue = [!!recipient, value >= 10 && value <= balanceEGP, isInFuture][
+            step - 1
+          ];
 
           return (
             <Button
@@ -295,7 +300,7 @@ export function ScheduleMoneyModal({
           <p className="text-3xl font-bold tracking-tight tabular-nums">
             EGP {fmtAmount(parseFloat(form.state.values.amount) || 0)}
           </p>
-          <p className="mt-1 text-muted-foreground">Scheduled to {recipient?.full_name}</p>
+          <p className="mt-1 text-muted-foreground">Scheduled to {recipient?.username}</p>
           <p className="mt-4 text-sm text-muted-foreground">
             You'll find it in Payments, under Scheduled.
           </p>

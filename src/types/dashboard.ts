@@ -10,17 +10,13 @@ export type TransferNote =
   | 'entertainment'
   | 'other';
 
-export type ActivityKind = 'merchant' | 'person' | 'subscription';
-
-export type ActivityStatus = 'cleared' | 'received' | 'pending' | 'failed';
-
 export interface ActivityItem {
   id: string;
   name: string;
-  kind: ActivityKind;
+  /** Negative for money sent. */
   amountInPiastres: number;
-  status: ActivityStatus;
-  note?: TransferNote;
+  failed: boolean;
+  note: string | null;
   occurredAt: string;
 }
 
