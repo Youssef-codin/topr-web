@@ -4,6 +4,7 @@ import { PaperBackdrop } from '#/components/PaperBackdrop';
 import { RollingNumber } from '#/components/RollingNumber';
 import { ToprCard } from '#/components/ToprCard';
 import { Button } from '#/components/ui/button';
+import { cn } from '#/lib/utils';
 
 interface BalanceHeroProps {
   balanceInPiastres: number;
@@ -54,15 +55,31 @@ export function BalanceHero({
           <p className="mt-3 text-white/55">Current balance</p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-2 md:justify-start">
-            <Button type="button" size="lg" variant="brand" onClick={onSend}>
+            <Button
+              type="button"
+              size="lg"
+              variant="brand"
+              className="max-sm:px-5"
+              onClick={onSend}
+            >
               <ArrowUp />
               Send
             </Button>
-            <Button type="button" size="lg" className={quietButton} onClick={onDeposit}>
+            <Button
+              type="button"
+              size="lg"
+              className={cn(quietButton, 'max-sm:px-5')}
+              onClick={onDeposit}
+            >
               <Plus />
               Add money
             </Button>
-            <Button type="button" size="lg" className={quietButton} onClick={onSchedule}>
+            <Button
+              type="button"
+              size="lg"
+              className={cn(quietButton, 'max-md:hidden')}
+              onClick={onSchedule}
+            >
               <CalendarClock />
               Schedule
             </Button>

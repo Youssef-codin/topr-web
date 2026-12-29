@@ -3,7 +3,7 @@ import { CalendarClock, Plus, X } from 'lucide-react';
 import { errorMessage } from '#/api/errors';
 import { DateTile } from '#/components/DateTile';
 import { EmptyState } from '#/components/EmptyState';
-import { ListSkeleton } from '#/components/LoadingSpinner';
+import { ListSkeleton } from '#/components/ListSkeleton';
 import { MoneyRow } from '#/components/MoneyRow';
 import { Pagination } from '#/components/Pagination';
 import { SummaryPanel } from '#/components/SummaryPanel';
@@ -116,6 +116,7 @@ export function ScheduledTab({ onNewSchedule }: ScheduledTabProps) {
       <TabLayout
         summary={
           <SummaryPanel
+            isLoading={isLoading}
             label="Upcoming transfers"
             value={String(upcoming.length)}
             detail={`${scheduled.length} scheduled in total`}

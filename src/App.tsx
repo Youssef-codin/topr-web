@@ -4,6 +4,7 @@ import { refreshSession } from './api/portl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
+import { AppSkeleton } from './components/AppSkeleton';
 import { LoadingSpinner } from './components/LoadingSpinner';
 import { Toaster } from './components/ui/sonner';
 import { ServiceDownNotice } from './components/ServiceDownNotice';
@@ -49,7 +50,10 @@ function LiveApp() {
     refreshSession().then(() => setReady(true));
   }, []);
 
-  if (!ready) return <LoadingSpinner />;
+  if (!ready) {
+    const isLandingPage = window.location.pathname === '/';
+    return isLandingPage ? <LoadingSpinner /> : <AppSkeleton />;
+  }
 
   return (
     <QueryClientProvider client={queryClient}>

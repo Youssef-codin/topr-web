@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { refreshSession, signInUrl } from '#/api/portl';
 import { useAuthStore } from '#/store/auth-store';
-import { LoadingSpinner } from './LoadingSpinner';
+import { AppSkeleton } from './AppSkeleton';
 import { NoticeScreen } from './NoticeScreen';
 import { Button } from './ui/button';
 
@@ -15,7 +15,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     window.location.replace(signInUrl(pathname + search));
   }, [status]);
 
-  if (status === 'signed-out') return <LoadingSpinner />;
+  if (status === 'signed-out') return <AppSkeleton />;
   if (status === 'unavailable') {
     return (
       <NoticeScreen

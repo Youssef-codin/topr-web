@@ -15,7 +15,7 @@ export function QuickSend({ people, onPick, onNew }: QuickSendProps) {
   return (
     <section>
       <h2 className="mb-3 text-2xl font-bold tracking-tight">Send again</h2>
-      <div className="flex gap-3 overflow-x-auto pb-1">
+      <div className="flex gap-3 overflow-x-auto pb-1 max-md:[scrollbar-width:none]! max-md:[&::-webkit-scrollbar]:hidden">
         <button type="button" onClick={onNew} className={itemClass}>
           <span className="flex size-16 items-center justify-center rounded-full bg-background">
             <Plus className="size-6" />

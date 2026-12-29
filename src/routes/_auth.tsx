@@ -1,8 +1,8 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router';
 import { errorMessage } from '#/api/errors';
+import { AppSkeleton } from '#/components/AppSkeleton';
 import { ErrorFallback } from '#/components/ErrorFallback';
 import { Layout } from '#/components/Layout';
-import { LoadingSpinner } from '#/components/LoadingSpinner';
 import { ProtectedRoute } from '#/components/ProtectedRoute';
 import { AuthShell } from '#/features/auth/AuthShell';
 import { OpenAccountForm } from '#/features/auth/OpenAccountForm';
@@ -42,5 +42,5 @@ function Wallet() {
     const message = errorMessage(error, "We couldn't load your account.");
     return <ErrorFallback error={new Error(message)} resetError={() => refetch()} />;
   }
-  return <LoadingSpinner />;
+  return <AppSkeleton />;
 }

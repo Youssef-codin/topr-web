@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CreditCard, Plus } from 'lucide-react';
 import { DayGroups } from '#/components/DayGroups';
 import { EmptyState } from '#/components/EmptyState';
-import { ListSkeleton } from '#/components/LoadingSpinner';
+import { ListSkeleton } from '#/components/ListSkeleton';
 import { MoneyRow } from '#/components/MoneyRow';
 import { Pagination } from '#/components/Pagination';
 import { SummaryPanel } from '#/components/SummaryPanel';
@@ -47,6 +47,7 @@ export function WalletTab({ onDeposit }: WalletTabProps) {
     <TabLayout
       summary={
         <SummaryPanel
+          isLoading={isLoading}
           label="Total added"
           value={formatCurrency(totalDeposited)}
           detail={`${topups.length} top-ups, ${formatCurrency(totalPending)} pending`}

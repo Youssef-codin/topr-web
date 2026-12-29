@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeftRight, ArrowUp } from 'lucide-react';
 import { DayGroups } from '#/components/DayGroups';
 import { EmptyState } from '#/components/EmptyState';
-import { ListSkeleton } from '#/components/LoadingSpinner';
+import { ListSkeleton } from '#/components/ListSkeleton';
 import { MoneyRow } from '#/components/MoneyRow';
 import { Pagination } from '#/components/Pagination';
 import { SummaryPanel } from '#/components/SummaryPanel';
@@ -41,6 +41,7 @@ export function TransfersTab({ onNewTransfer }: TransfersTabProps) {
     <TabLayout
       summary={
         <SummaryPanel
+          isLoading={isLoading}
           label="Total sent"
           value={formatCurrency(totalSent)}
           detail={`${transfers.length} transfers`}
