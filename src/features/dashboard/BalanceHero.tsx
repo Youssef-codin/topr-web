@@ -28,9 +28,13 @@ export function BalanceHero({
 }: BalanceHeroProps) {
   const [shownBalance, setShownBalance] = useState(balanceInPiastres);
 
+  const [glowCount, setGlowCount] = useState(0);
+
   useEffect(() => {
-    if (!isCovered) setShownBalance(balanceInPiastres);
-  }, [balanceInPiastres, isCovered]);
+    if (isCovered || balanceInPiastres === shownBalance) return;
+    if (balanceInPiastres > shownBalance) setGlowCount((count) => count + 1);
+    setShownBalance(balanceInPiastres);
+  }, [balanceInPiastres, shownBalance, isCovered]);
 
   const [integer, decimal] = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
@@ -42,6 +46,14 @@ export function BalanceHero({
   return (
     <section className="relative overflow-hidden rounded-3xl bg-[#1c1c1f] text-white">
       <PaperBackdrop />
+      {glowCount > 0 && (
+        <span
+          // A new key plays it again.
+          key={glowCount}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 animate-money-glow bg-[radial-gradient(circle_at_50%_35%,var(--brand),transparent_65%)] md:bg-[radial-gradient(circle_at_25%_40%,var(--brand),transparent_55%)]"
+        />
+      )}
 
       <div className="relative grid items-center gap-8 px-6 py-12 sm:px-10 md:min-h-80 md:grid-cols-[1fr_auto]">
         <div className="text-center md:text-left">

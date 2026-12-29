@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Transfer } from '#/types';
 import { computeMonthSummary } from './dashboard-utils';
 import { getRecentRecipients } from './recent-recipients';
-import { pastTransfers, scheduledTransfers } from './transfers';
+import { findArrivals, pastTransfers, scheduledTransfers } from './transfers';
 
 const now = new Date().toISOString();
 
@@ -41,6 +41,18 @@ test('history holds what ran, and only the sender sees a failure', () => {
 
 test('the schedule holds only what this account scheduled', () => {
   expect(ids(scheduledTransfers(transfers, 'me'))).toEqual(['upcoming', 'cancelled']);
+});
+
+test('arrivals are new completed transfers to this account', () => {
+  const after = [
+    transfer('new-to-me', fromBob),
+    transfer('new-sent', {}),
+    transfer('new-failed-to-me', { ...fromBob, status: 'failed' }),
+    ...transfers.filter((item) => item.id !== 'upcoming-to-me'),
+    transfer('upcoming-to-me', { ...fromBob, scheduled_at: now }),
+  ];
+  expect(ids(findArrivals(transfers, after, 'me'))).toEqual(['new-to-me', 'upcoming-to-me']);
+  expect(findArrivals(after, after, 'me')).toEqual([]);
 });
 
 test('the month counts only money that moved', () => {

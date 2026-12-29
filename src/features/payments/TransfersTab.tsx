@@ -15,6 +15,7 @@ import { useTransfers } from '#/hooks/use-transfers';
 import { formatCurrency } from '#/lib/formatters';
 import { counterparty, isIncoming, pastTransfers, ranAt } from '#/lib/transfers';
 import { formatTime } from '#/lib/time';
+import { useArrivalsStore } from '#/store/arrivals-store';
 
 interface TransfersTabProps {
   onNewTransfer: () => void;
@@ -25,6 +26,7 @@ const PAGE_SIZE = 10;
 export function TransfersTab({ onNewTransfer }: TransfersTabProps) {
   const [page, setPage] = useState(1);
   const { data: account } = useAccount();
+  const arrivedIds = useArrivalsStore((state) => state.ids);
   const accountId = account?.id ?? '';
   const { data = [], isLoading } = useTransfers();
   const transfers = pastTransfers(data, accountId);
@@ -84,6 +86,7 @@ export function TransfersTab({ onNewTransfer }: TransfersTabProps) {
                   amount={`${incoming ? '+' : '-'} ${formatCurrency(t.amount)}`}
                   incoming={incoming}
                   failed={t.status === 'failed'}
+                  isNew={arrivedIds.includes(t.id)}
                   badge={t.status === 'failed' && <StatusPill tone="negative">Failed</StatusPill>}
                 />
               );

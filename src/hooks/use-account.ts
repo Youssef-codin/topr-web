@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountApi } from '#/api/client';
 import { isNoAccount } from '#/api/errors';
 import { queryKeys } from '#/lib/query-keys';
@@ -14,8 +14,10 @@ async function loadAccount(): Promise<Account | null> {
   }
 }
 
+export const accountQuery = queryOptions({ queryKey: queryKeys.account, queryFn: loadAccount });
+
 export function useAccount() {
-  return useQuery({ queryKey: queryKeys.account, queryFn: loadAccount });
+  return useQuery(accountQuery);
 }
 
 export function useOpenAccount() {

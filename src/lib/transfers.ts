@@ -26,6 +26,14 @@ export function pastTransfers(transfers: Transfer[], accountId: string): Transfe
   return past.sort((a, b) => time(ranAt(b)) - time(ranAt(a)));
 }
 
+/** Money that reached this account between two loads of the list. */
+export function findArrivals(before: Transfer[], after: Transfer[], accountId: string): Transfer[] {
+  const hasArrived = (transfer: Transfer) =>
+    transfer.status === 'completed' && isIncoming(transfer, accountId);
+  const known = new Set(before.filter(hasArrived).map((transfer) => transfer.id));
+  return after.filter((transfer) => hasArrived(transfer) && !known.has(transfer.id));
+}
+
 /** Transfers this account scheduled, whatever became of them, latest date first. */
 export function scheduledTransfers(transfers: Transfer[], accountId: string) {
   const scheduled = transfers.filter(
