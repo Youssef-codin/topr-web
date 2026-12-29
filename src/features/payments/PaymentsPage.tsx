@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
+import { SlidingPill } from '#/components/SlidingPill';
 import { SendMoneyModal } from '#/features/dashboard/SendMoneyModal';
 import { useAccount } from '#/hooks/use-account';
 import { DepositModal } from './DepositModal';
@@ -17,11 +18,16 @@ const TABS: { id: TabId; label: string; path: string }[] = [
   { id: 'scheduled', label: 'Scheduled', path: '/payments/scheduled' },
 ];
 
-interface PaymentsPageProps {
-  activeTab?: TabId;
+export function tabForPath(pathname: string): TabId {
+  const tab = TABS.find(({ id }) => pathname.endsWith(`/${id}`));
+  return tab?.id ?? 'wallet';
 }
 
-export function PaymentsPage({ activeTab = 'wallet' }: PaymentsPageProps) {
+interface PaymentsPageProps {
+  activeTab: TabId;
+}
+
+export function PaymentsPage({ activeTab }: PaymentsPageProps) {
   const navigate = useNavigate();
   const [depositOpen, setDepositOpen] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
@@ -42,8 +48,9 @@ export function PaymentsPage({ activeTab = 'wallet' }: PaymentsPageProps) {
 
         <nav
           aria-label="Payment sections"
-          className="flex w-full gap-1 rounded-full bg-background p-1.5 sm:w-auto"
+          className="relative flex w-full gap-1 rounded-full bg-background p-1.5 sm:w-auto"
         >
+          <SlidingPill activeKey={activeTab} />
           {TABS.map(({ id, label }) => {
             const active = id === activeTab;
             return (
@@ -53,10 +60,8 @@ export function PaymentsPage({ activeTab = 'wallet' }: PaymentsPageProps) {
                 aria-current={active ? 'page' : undefined}
                 onClick={() => handleTabClick(id)}
                 className={cn(
-                  'flex-1 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors',
-                  active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
+                  'relative flex-1 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors duration-200',
+                  active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 {label}

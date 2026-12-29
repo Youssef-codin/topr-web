@@ -4,6 +4,7 @@ import { Elements, useStripe, useElements, CardNumberElement } from '@stripe/rea
 import { FlowDialog } from '#/components/FlowDialog';
 import { errorMessage } from '#/api/errors';
 import { useCreateTopup, useTopupCredited } from '#/hooks/use-topups';
+import { stepAnimation, type StepDirection } from '#/lib/step-animation';
 import { getStripePromise } from '#/lib/stripe';
 import { AmountStep } from './steps/AmountStep';
 import { CardStep } from './steps/CardStep';
@@ -24,6 +25,7 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
   const elements = useElements();
 
   const [step, setStep] = useState<Step>(1);
+  const [direction, setDirection] = useState<StepDirection>('fwd');
   const [amountEGP, setAmountEGP] = useState(500);
   const [cardholderName, setCardholderName] = useState('');
   const [confirmError, setConfirmError] = useState<string | null>(null);
@@ -45,15 +47,20 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
     }, 200);
   }
 
+  function goTo(next: Step) {
+    setDirection(next > step ? 'fwd' : 'back');
+    setStep(next);
+  }
+
   function handleContinue() {
     const piastres = Math.round(amountEGP * 100);
-    topUp.mutate(piastres, { onSuccess: () => setStep(2) });
+    topUp.mutate(piastres, { onSuccess: () => goTo(2) });
   }
 
   function handlePay(name: string) {
     setCardholderName(name);
     setConfirmError(null);
-    setStep(3);
+    goTo(3);
   }
 
   async function handleConfirm() {
@@ -77,7 +84,7 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
         setConfirmError(error.message ?? 'Payment failed. Please try again.');
         return;
       }
-      setStep(4);
+      goTo(4);
     } catch {
       setConfirmError('Network error. Please check your connection and try again.');
     } finally {
@@ -89,39 +96,47 @@ function DepositModalInner({ isOpen, onClose }: DepositModalProps) {
     ? errorMessage(topUp.error, "We couldn't start the payment. Please try again.")
     : null;
 
+  const animClass = stepAnimation(direction);
+
   return (
     <FlowDialog
       isOpen={isOpen}
       onClose={handleClose}
       title={STEP_TITLES[step - 1]}
-      onBack={step === 2 ? () => setStep(1) : step === 3 ? () => setStep(2) : undefined}
+      onBack={step === 2 ? () => goTo(1) : step === 3 ? () => goTo(2) : undefined}
       step={step < 4 ? step : undefined}
       totalSteps={3}
     >
       {step === 1 && (
-        <AmountStep
-          amountEGP={amountEGP}
-          onAmountChange={setAmountEGP}
-          onContinue={handleContinue}
-          isLoading={topUp.isPending || !isOnline}
-          error={topUpError}
-        />
+        <div className={animClass}>
+          {' '}
+          <AmountStep
+            amountEGP={amountEGP}
+            onAmountChange={setAmountEGP}
+            onContinue={handleContinue}
+            isLoading={topUp.isPending || !isOnline}
+            error={topUpError}
+          />
+        </div>
       )}
 
       {/* CardStep stays in the DOM from step 2 onward (display:none on step 3)
                 so Stripe iframes remain mounted for elements.getElement() in handleConfirm */}
       <div className={step === 2 || step === 3 ? '' : 'hidden'}>
-        <div className={step !== 2 ? 'hidden' : ''}>
+        <div className={step === 2 ? animClass : 'hidden'}>
           <CardStep amountEGP={amountEGP} onPay={handlePay} />
         </div>
         {step === 3 && (
-          <ConfirmStep
-            amountEGP={amountEGP}
-            onConfirm={handleConfirm}
-            onChangeCard={() => setStep(2)}
-            isLoading={isConfirming || !isOnline}
-            error={confirmError}
-          />
+          <div className={animClass}>
+            {' '}
+            <ConfirmStep
+              amountEGP={amountEGP}
+              onConfirm={handleConfirm}
+              onChangeCard={() => goTo(2)}
+              isLoading={isConfirming || !isOnline}
+              error={confirmError}
+            />
+          </div>
         )}
       </div>
 

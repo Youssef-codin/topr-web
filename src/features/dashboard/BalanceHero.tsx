@@ -1,11 +1,15 @@
+import { useEffect, useState } from 'react';
 import { ArrowUp, CalendarClock, Plus } from 'lucide-react';
 import { PaperBackdrop } from '#/components/PaperBackdrop';
+import { RollingNumber } from '#/components/RollingNumber';
 import { ToprCard } from '#/components/ToprCard';
 import { Button } from '#/components/ui/button';
 
 interface BalanceHeroProps {
   balanceInPiastres: number;
   holder?: string;
+  /** Holds the old balance while a dialog covers it, so the change is seen when it closes. */
+  isCovered: boolean;
   onSend: () => void;
   onDeposit: () => void;
   onSchedule: () => void;
@@ -16,15 +20,22 @@ const quietButton = 'bg-white/10 text-white hover:bg-white/18';
 export function BalanceHero({
   balanceInPiastres,
   holder,
+  isCovered,
   onSend,
   onDeposit,
   onSchedule,
 }: BalanceHeroProps) {
+  const [shownBalance, setShownBalance] = useState(balanceInPiastres);
+
+  useEffect(() => {
+    if (!isCovered) setShownBalance(balanceInPiastres);
+  }, [balanceInPiastres, isCovered]);
+
   const [integer, decimal] = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
-    .format(balanceInPiastres / 100)
+    .format(shownBalance / 100)
     .split('.');
 
   return (
@@ -35,8 +46,10 @@ export function BalanceHero({
         <div className="text-center md:text-left">
           <p className="text-5xl leading-none font-bold tracking-[-0.045em] tabular-nums sm:text-7xl">
             <span className="mr-3">EGP</span>
-            {integer}
-            <span className="text-2xl sm:text-3xl">.{decimal}</span>
+            <RollingNumber value={integer} />
+            <span className="text-2xl sm:text-3xl">
+              <RollingNumber value={`.${decimal}`} />
+            </span>
           </p>
           <p className="mt-3 text-white/55">Current balance</p>
 

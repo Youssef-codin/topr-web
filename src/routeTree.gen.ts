@@ -16,6 +16,7 @@ import { Route as AuthTransfersRouteImport } from './routes/_auth/transfers'
 import { Route as AuthScheduledRouteImport } from './routes/_auth/scheduled'
 import { Route as AuthProfileRouteImport } from './routes/_auth/profile'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
+import { Route as AuthPaymentsRouteRouteImport } from './routes/_auth/payments/route'
 import { Route as AuthPaymentsIndexRouteImport } from './routes/_auth/payments/index'
 import { Route as AuthTransfersTransferIdRouteImport } from './routes/_auth/transfers.$transferId'
 import { Route as AuthPaymentsTransfersRouteImport } from './routes/_auth/payments/transfers'
@@ -53,10 +54,15 @@ const AuthDashboardRoute = AuthDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthPaymentsIndexRoute = AuthPaymentsIndexRouteImport.update({
-  id: '/payments/',
-  path: '/payments/',
+const AuthPaymentsRouteRoute = AuthPaymentsRouteRouteImport.update({
+  id: '/payments',
+  path: '/payments',
   getParentRoute: () => AuthRoute,
+} as any)
+const AuthPaymentsIndexRoute = AuthPaymentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthPaymentsRouteRoute,
 } as any)
 const AuthTransfersTransferIdRoute = AuthTransfersTransferIdRouteImport.update({
   id: '/$transferId',
@@ -64,18 +70,19 @@ const AuthTransfersTransferIdRoute = AuthTransfersTransferIdRouteImport.update({
   getParentRoute: () => AuthTransfersRoute,
 } as any)
 const AuthPaymentsTransfersRoute = AuthPaymentsTransfersRouteImport.update({
-  id: '/payments/transfers',
-  path: '/payments/transfers',
-  getParentRoute: () => AuthRoute,
+  id: '/transfers',
+  path: '/transfers',
+  getParentRoute: () => AuthPaymentsRouteRoute,
 } as any)
 const AuthPaymentsScheduledRoute = AuthPaymentsScheduledRouteImport.update({
-  id: '/payments/scheduled',
-  path: '/payments/scheduled',
-  getParentRoute: () => AuthRoute,
+  id: '/scheduled',
+  path: '/scheduled',
+  getParentRoute: () => AuthPaymentsRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
+  '/payments': typeof AuthPaymentsRouteRouteWithChildren
   '/dashboard': typeof AuthDashboardRoute
   '/profile': typeof AuthProfileRoute
   '/scheduled': typeof AuthScheduledRoute
@@ -100,6 +107,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
+  '/_auth/payments': typeof AuthPaymentsRouteRouteWithChildren
   '/_auth/dashboard': typeof AuthDashboardRoute
   '/_auth/profile': typeof AuthProfileRoute
   '/_auth/scheduled': typeof AuthScheduledRoute
@@ -114,6 +122,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/payments'
     | '/dashboard'
     | '/profile'
     | '/scheduled'
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_auth'
     | '/_public'
+    | '/_auth/payments'
     | '/_auth/dashboard'
     | '/_auth/profile'
     | '/_auth/scheduled'
@@ -204,12 +214,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthDashboardRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/payments': {
+      id: '/_auth/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AuthPaymentsRouteRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/payments/': {
       id: '/_auth/payments/'
-      path: '/payments'
+      path: '/'
       fullPath: '/payments/'
       preLoaderRoute: typeof AuthPaymentsIndexRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthPaymentsRouteRoute
     }
     '/_auth/transfers/$transferId': {
       id: '/_auth/transfers/$transferId'
@@ -220,20 +237,35 @@ declare module '@tanstack/react-router' {
     }
     '/_auth/payments/transfers': {
       id: '/_auth/payments/transfers'
-      path: '/payments/transfers'
+      path: '/transfers'
       fullPath: '/payments/transfers'
       preLoaderRoute: typeof AuthPaymentsTransfersRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthPaymentsRouteRoute
     }
     '/_auth/payments/scheduled': {
       id: '/_auth/payments/scheduled'
-      path: '/payments/scheduled'
+      path: '/scheduled'
       fullPath: '/payments/scheduled'
       preLoaderRoute: typeof AuthPaymentsScheduledRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthPaymentsRouteRoute
     }
   }
 }
+
+interface AuthPaymentsRouteRouteChildren {
+  AuthPaymentsScheduledRoute: typeof AuthPaymentsScheduledRoute
+  AuthPaymentsTransfersRoute: typeof AuthPaymentsTransfersRoute
+  AuthPaymentsIndexRoute: typeof AuthPaymentsIndexRoute
+}
+
+const AuthPaymentsRouteRouteChildren: AuthPaymentsRouteRouteChildren = {
+  AuthPaymentsScheduledRoute: AuthPaymentsScheduledRoute,
+  AuthPaymentsTransfersRoute: AuthPaymentsTransfersRoute,
+  AuthPaymentsIndexRoute: AuthPaymentsIndexRoute,
+}
+
+const AuthPaymentsRouteRouteWithChildren =
+  AuthPaymentsRouteRoute._addFileChildren(AuthPaymentsRouteRouteChildren)
 
 interface AuthTransfersRouteChildren {
   AuthTransfersTransferIdRoute: typeof AuthTransfersTransferIdRoute
@@ -248,23 +280,19 @@ const AuthTransfersRouteWithChildren = AuthTransfersRoute._addFileChildren(
 )
 
 interface AuthRouteChildren {
+  AuthPaymentsRouteRoute: typeof AuthPaymentsRouteRouteWithChildren
   AuthDashboardRoute: typeof AuthDashboardRoute
   AuthProfileRoute: typeof AuthProfileRoute
   AuthScheduledRoute: typeof AuthScheduledRoute
   AuthTransfersRoute: typeof AuthTransfersRouteWithChildren
-  AuthPaymentsScheduledRoute: typeof AuthPaymentsScheduledRoute
-  AuthPaymentsTransfersRoute: typeof AuthPaymentsTransfersRoute
-  AuthPaymentsIndexRoute: typeof AuthPaymentsIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthPaymentsRouteRoute: AuthPaymentsRouteRouteWithChildren,
   AuthDashboardRoute: AuthDashboardRoute,
   AuthProfileRoute: AuthProfileRoute,
   AuthScheduledRoute: AuthScheduledRoute,
   AuthTransfersRoute: AuthTransfersRouteWithChildren,
-  AuthPaymentsScheduledRoute: AuthPaymentsScheduledRoute,
-  AuthPaymentsTransfersRoute: AuthPaymentsTransfersRoute,
-  AuthPaymentsIndexRoute: AuthPaymentsIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

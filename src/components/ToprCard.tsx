@@ -14,6 +14,8 @@ function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
   const x = (event.clientX - box.left) / box.width - 0.5;
   const y = (event.clientY - box.top) / box.height - 0.5;
   setTilt(event.currentTarget, x * 22, y * -18);
+  event.currentTarget.style.setProperty('--glare-x', `${(x + 0.5) * 100}%`);
+  event.currentTarget.style.setProperty('--glare-y', `${(y + 0.5) * 100}%`);
 }
 
 function handlePointerLeave(event: React.PointerEvent<HTMLDivElement>) {
@@ -42,11 +44,11 @@ export function ToprCard({ holder, className, flat }: ToprCardProps) {
       aria-hidden="true"
       onPointerMove={flat ? undefined : handlePointerMove}
       onPointerLeave={flat ? undefined : handlePointerLeave}
-      className={cn('w-full [perspective:900px]', className)}
+      className={cn('group/card w-full [perspective:900px]', className)}
     >
       <div
         className={cn(
-          'rounded-[4.4%/7%]',
+          'relative rounded-[4.4%/7%]',
           !flat &&
             '[transform:rotateX(var(--rx,7deg))_rotateY(var(--ry,-11deg))] shadow-[1px_1px_0_#2f3034,2px_2px_0_#222327,3px_3px_0_#121315,18px_30px_40px_-14px_rgba(0,0,0,0.55)] transition-transform duration-200 ease-out'
         )}
@@ -132,6 +134,9 @@ export function ToprCard({ holder, className, flat }: ToprCardProps) {
             strokeWidth="1.5"
           />
         </svg>
+        {!flat && (
+          <span className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_var(--glare-x,50%)_var(--glare-y,50%),rgb(255_255_255/0.2),transparent_55%)] opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
+        )}
       </div>
     </div>
   );

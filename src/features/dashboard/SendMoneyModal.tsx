@@ -1,14 +1,16 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Check } from 'lucide-react';
 import { DetailList } from '#/components/DetailList';
 import { FlowDialog } from '#/components/FlowDialog';
+import { Reveal } from '#/components/Reveal';
+import { SuccessMark } from '#/components/SuccessMark';
 import { Button } from '#/components/ui/button';
 import { useSendMoney, useTransfers } from '#/hooks/use-transfers';
 import { errorMessage } from '#/api/errors';
 import { useAccount } from '#/hooks/use-account';
 import { useOnlineStatus } from '#/hooks/use-online-status';
 import { getRecentRecipients } from '#/lib/recent-recipients';
+import { stepAnimation, type StepDirection } from '#/lib/step-animation';
 import type { Person } from '#/types';
 import { RecipientStep, AmountStep, CATS, fmtAmount } from './send-money-shared';
 
@@ -68,7 +70,7 @@ export function SendMoneyModal({
   initialRecipient,
 }: SendMoneyModalProps) {
   const [step, setStep] = useState(1);
-  const [dir, setDir] = useState<'fwd' | 'back'>('fwd');
+  const [dir, setDir] = useState<StepDirection>('fwd');
   const [animKey, setAnimKey] = useState(0);
   const [recipient, setRecipient] = useState<Person | null>(null);
   const [txId, setTxId] = useState<string | null>(null);
@@ -146,10 +148,7 @@ export function SendMoneyModal({
   const numericAmount = parseFloat(form.state.values.amount) || 0;
   const canNext1 = !!recipient;
 
-  const animClass =
-    dir === 'fwd'
-      ? 'animate-in fade-in-0 slide-in-from-right-8 duration-300'
-      : 'animate-in fade-in-0 slide-in-from-left-8 duration-300';
+  const animClass = stepAnimation(dir);
 
   const TITLES = ['Send money', 'Amount', 'Confirm'];
   const sent = !!txId;
@@ -160,11 +159,13 @@ export function SendMoneyModal({
     </Button>
   ) : (
     <>
-      {sendMoney.isError && (
-        <p role="alert" className="mb-3 text-center text-sm text-destructive">
-          {errorMessage(sendMoney.error, "The transfer didn't go through. Please try again.")}
-        </p>
-      )}
+      <Reveal>
+        {sendMoney.isError && (
+          <p role="alert" className="pb-3 text-center text-sm text-destructive">
+            {errorMessage(sendMoney.error, "The transfer didn't go through. Please try again.")}
+          </p>
+        )}
+      </Reveal>
       {step === 1 && (
         <Button
           type="button"
@@ -224,9 +225,7 @@ export function SendMoneyModal({
     >
       {sent ? (
         <div className="flex animate-in flex-col items-center py-6 text-center duration-300 fade-in-0 zoom-in-95">
-          <span className="mb-5 flex size-20 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <Check className="size-9" strokeWidth={2.5} />
-          </span>
+          <SuccessMark />
           <p className="text-3xl font-bold tracking-tight tabular-nums">
             EGP {fmtAmount(numericAmount)}
           </p>

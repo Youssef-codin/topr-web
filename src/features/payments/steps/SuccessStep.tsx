@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { SuccessMark } from '#/components/SuccessMark';
 import { Button } from '#/components/ui/button';
 import { fmtEGP } from './format';
 
@@ -12,9 +12,7 @@ interface SuccessStepProps {
 export function SuccessStep({ amountEGP, credited, onClose }: SuccessStepProps) {
   return (
     <div className="flex animate-in flex-col items-center text-center duration-300 fade-in-0 zoom-in-95">
-      <span className="mb-5 flex size-20 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Check className="size-9" strokeWidth={2.5} />
-      </span>
+      <SuccessMark />
       <p className="text-3xl font-bold tracking-tight tabular-nums">{fmtEGP(amountEGP)}</p>
       <p role="status" className="mt-1 text-muted-foreground">
         {credited ? 'Added to your balance' : 'Paid. Adding it to your balance…'}

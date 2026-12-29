@@ -44,6 +44,7 @@ function Dashboard() {
       <BalanceHero
         balanceInPiastres={account.balance}
         holder={account.username}
+        isCovered={sendOpen || depositOpen || scheduleOpen}
         onSend={() => openSend(null)}
         onDeposit={() => setDepositOpen(true)}
         onSchedule={() => setScheduleOpen(true)}

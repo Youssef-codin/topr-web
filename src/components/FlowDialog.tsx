@@ -1,6 +1,7 @@
 import { ArrowLeft, X } from 'lucide-react';
 import { Button } from '#/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '#/components/ui/dialog';
+import { useSmoothHeight } from '#/hooks/use-smooth-height';
 import { cn } from '#/lib/utils';
 
 interface FlowDialogProps {
@@ -25,9 +26,12 @@ export function FlowDialog({
   footer,
   children,
 }: FlowDialogProps) {
+  const smoothHeightRef = useSmoothHeight(title);
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        ref={smoothHeightRef}
         showCloseButton={false}
         aria-describedby={undefined}
         className="top-auto bottom-0 flex max-h-[92dvh] max-w-full translate-y-0 flex-col gap-0 overflow-hidden rounded-t-3xl rounded-b-none p-0 sm:top-1/2 sm:bottom-auto sm:max-w-md sm:-translate-y-1/2 sm:rounded-3xl"
@@ -57,18 +61,21 @@ export function FlowDialog({
             className="flex shrink-0 gap-1.5 px-6 pt-4"
           >
             {Array.from({ length: totalSteps }, (_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  'h-1 flex-1 rounded-full transition-colors duration-300',
-                  i < step ? 'bg-primary' : 'bg-secondary'
-                )}
-              />
+              <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+                <span
+                  className={cn(
+                    'block h-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out',
+                    i < step ? 'scale-x-100' : 'scale-x-0'
+                  )}
+                />
+              </span>
             ))}
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div data-flow-body className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-5">
+          {children}
+        </div>
 
         {footer && <footer className="shrink-0 px-6 pt-1 pb-6">{footer}</footer>}
       </DialogContent>

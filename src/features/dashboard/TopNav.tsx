@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router';
 import { ArrowLeftRight, ChartColumn, House, LogOut } from 'lucide-react';
 import { signOutUrl } from '#/api/portl';
+import { SlidingPill } from '#/components/SlidingPill';
 import { ToprLogo } from '#/components/ToprLogo';
 import {
   DropdownMenu,
@@ -20,14 +21,17 @@ const NAV_ITEMS = [
 function NavItems({ mobile }: { mobile?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const itemClass = cn(
-    'flex items-center rounded-full font-medium transition-colors',
+    'relative flex items-center rounded-full font-medium transition-colors duration-200',
     mobile ? 'flex-1 flex-col gap-0.5 py-1.5 text-[11px]' : 'gap-2 px-4 py-2 text-sm'
   );
 
+  const activeItem = NAV_ITEMS.find(({ to }) => pathname.startsWith(to));
+
   return (
     <>
+      <SlidingPill activeKey={activeItem?.to ?? ''} />
       {NAV_ITEMS.map(({ label, to, icon: Icon }) => {
-        const active = pathname.startsWith(to);
+        const active = to === activeItem?.to;
         return (
           <Link
             key={to}
@@ -35,9 +39,7 @@ function NavItems({ mobile }: { mobile?: boolean }) {
             aria-current={active ? 'page' : undefined}
             className={cn(
               itemClass,
-              active
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'
+              active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
             <Icon className={mobile ? 'size-5' : 'size-4'} />
@@ -94,7 +96,7 @@ export function TopNav() {
           <Link to="/" aria-label="Topr home" className="flex items-center gap-2">
             <ToprLogo />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="relative hidden items-center gap-1 md:flex">
             <NavItems />
           </nav>
           <UserMenu />
