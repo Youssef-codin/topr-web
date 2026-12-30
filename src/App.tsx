@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { setupGlobalErrorHandlers } from './lib/global-error-handler';
+import { resetDemoIfAsked } from './api/demo';
 import { refreshSession } from './api/portl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
@@ -11,6 +12,12 @@ import { ServiceDownNotice } from './components/ServiceDownNotice';
 
 // Flip to true to replace the whole app with a notice while the backend is off.
 const BACKEND_DOWN = false;
+
+/** The demo is reset before anything loads, so the old balance is never shown. */
+async function startSession(): Promise<void> {
+  await refreshSession();
+  await resetDemoIfAsked();
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,7 +54,7 @@ function LiveApp() {
   useEffect(() => setupGlobalErrorHandlers(), []);
 
   useEffect(() => {
-    refreshSession().then(() => setReady(true));
+    startSession().then(() => setReady(true));
   }, []);
 
   if (!ready) {

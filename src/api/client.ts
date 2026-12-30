@@ -38,6 +38,18 @@ export const accountApi = {
   },
 };
 
+/** The app waits for this before it opens, so it gives up rather than hang. */
+const DEMO_RESET_TIMEOUT_MS = 10_000;
+
+export const demoApi = {
+  reset: async () => {
+    const response = await api.post<Account>('/demo/reset', null, {
+      timeout: DEMO_RESET_TIMEOUT_MS,
+    });
+    return response.data;
+  },
+};
+
 /** Sending the same id again returns the stored result instead of moving money twice. */
 export const transferApi = {
   list: () => getAll<Transfer>('/transfers'),

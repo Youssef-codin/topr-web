@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { ShieldCheck } from 'lucide-react';
-import { demoUrl, signInUrl, signUpUrl } from '#/api/portl';
+import { demoUrl } from '#/api/demo';
+import { signInUrl, signUpUrl } from '#/api/portl';
 import { ToprCard } from '#/components/ToprCard';
 import { ToprLogo } from '#/components/ToprLogo';
 import { UserAvatar } from '#/components/UserAvatar';
